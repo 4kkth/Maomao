@@ -2,7 +2,7 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ไพ่เหมา</title>
-<meta name="claude:search" content="เกมไพ่เหมา หรือตีแตก เล่นกับบอทบนโต๊ะวงไพ่ รวม 2 ถึง 8 คน มีห้องหลายเลเวล กองกลาง จับเวลา 30 วินาที ปุ่มเหมา และสถิติสายการเล่น ใช้เงินสมมติ T">
+<meta name="claude:search" content="เกมไพ่เหมา หรือตีแตก เล่นกับบอทบนโต๊ะวงไพ่ รวม 2 ถึง 8 คน มีห้องหลายเลเวล กองกลาง จับเวลา 20 วินาที ปุ่มเหมา และสถิติสายการเล่น ใช้เงินสมมติ T">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Itim&display=swap');
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -56,7 +56,7 @@ body{background:radial-gradient(#55635a,#222b27) fixed}main{max-width:1000px}
 </style></head><body><main>
 <section id="lobby"><h1>ไพ่เหมา</h1><p>หมุนจอเป็นแนวนอนเพื่อเห็นโต๊ะเต็มตา</p>
 <p><label>ห้อง <select id="lv"></select></label></p><p><label>จำนวนคน <select id="np"></select></label></p>
-<p><input id="nm" maxlength="12" placeholder="ชื่อของคุณ"></p><p><label><input type="checkbox" id="wait"> เว้นที่ว่างรอเพื่อน (ไม่ใช้บอท)</label></p><button class="b" id="go">สร้างห้อง</button><button class="b" id="join">เข้าห้องเพื่อน</button><button class="b hb">📖 คู่มือ</button><button class="b" id="inv">🔗 ชวนเพื่อน</button><p id="net" role="status"></p><div id="life"></div></section>
+<p><input id="nm" maxlength="12" placeholder="ชื่อของคุณ"></p><p><label><input type="checkbox" id="wait"> เว้นที่ว่างรอเพื่อน (ไม่ใช้บอท)</label></p><p>เงินของคุณ <b id="wal"></b> <button class="b" id="top-up">เติมเงิน (สมมติ)</button></p><button class="b" id="go">สร้างห้อง</button><button class="b" id="join">เข้าห้องเพื่อน</button><button class="b hb">📖 คู่มือ</button><button class="b" id="inv">🔗 ชวนเพื่อน</button><p id="net" role="status"></p><div id="life"></div></section>
 <section id="game" hidden>
 <div id="table"><div id="felt"></div><div id="seats"></div>
 <div id="mid"><div id="cap"></div><div id="pot"></div><div id="flip"></div><div id="msg" role="status"></div></div></div>
@@ -66,9 +66,9 @@ body{background:radial-gradient(#55635a,#222b27) fixed}main{max-width:1000px}
 </section>
 </main><div id="help" hidden><h2>📖 คู่มือไพ่เหมา</h2>
 <h3>1. ตีให้ชนะ: ดอกเดียวกัน แต้มสูงกว่า</h3><p>ไพ่กอง <span class="c r">9♥</span> ถ้ามี <span class="c r win">J♥</span> = ชนะ ✅<br>ถ้ามีแค่ <span class="c r">5♥</span> <span class="c">A♠</span> = แตก ❌<br>เรียง 2 ต่ำสุด ถึง A สูงสุด</p>
-<h3>2. ถึงตาคุณ (30 วินาที)</h3><p>⏭️ <b>ข้าม</b> ไม่เสียเงิน<br>💵 <b>ลง</b> ชนะได้เท่าที่ลง แตกเสียเข้ากอง<br>💰 <b>เหมา</b> ลงเท่ากอง ชนะกวาดทั้งกอง<br>⏱️ หมดเวลาจะข้ามอัตโนมัติ<br>✔️ กดปุ่มรอไว้ล่วงหน้าได้ กดซ้ำเพื่อยกเลิก</p>
-<h3>3. ตองเหมาฟรี</h3><p><span class="c">7♣</span> <span class="c r">7♦</span> <span class="c">7♠</span> แตกก็ไม่เสียเงิน</p>
-<h3>4. เจ้เหมา 📿</h3><p>ลงแล้วแตกจนกองถึงยอดห้อง ได้เป็นเจ้เหมา วนถึงตาเลือกกระจายเงินคืน หรือเล่นต่อ จะแย่งตำแหน่งต้องเหมาจริงแล้วแตก</p>
+<h3>2. ถึงตาคุณ (20 วินาที)</h3><p>⏭️ <b>ข้าม</b> ไม่เสียเงิน<br>💵 <b>ลง</b> ชนะได้เท่าที่ลง แตกเสียเข้ากอง<br>💰 <b>เหมา</b> ลงเท่ากอง ชนะกวาดทั้งกอง<br>⏱️ หมดเวลาจะข้ามอัตโนมัติ<br>✔️ กดปุ่มรอไว้ล่วงหน้าได้ กดซ้ำเพื่อยกเลิก</p>
+<h3>3. ตองเหมาฟรี</h3><p><span class="c">7♣</span> <span class="c r">7♦</span> <span class="c">7♠</span> แตกก็ไม่เสียเงิน ไม่ว่าจะลงหรือเหมา</p>
+<h3>4. เจ้เหมา 📿</h3><p>ลงแล้วแตกจนกองถึงยอดห้อง ได้เป็นเจ้เหมา วนถึงตาเลือกผันเงินคืน หรือเล่นต่อ จะแย่งตำแหน่งต้องเหมาจริงแล้วแตก</p>
 
 <button class="b" id="hx">ปิด</button></div><div id="prof" hidden></div><div id="chat" hidden><button class="b" id="cx">ปิด</button><div id="log"></div><div><input id="txt" maxlength="120" placeholder="พิมพ์ข้อความ"><button class="b" id="send">ส่ง</button></div></div><div id="big"></div><div id="fx"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -81,6 +81,7 @@ const L=[[20,500],[50,1250],[100,2500],[200,5000],[500,12500],[1000,25000],[2000
 const f=n=>n.toLocaleString()+' T';
 L.forEach((l,i)=>$('lv').add(new Option((i<8?'Level '+(i+1):'Unlimited')+`: ขั้นต่ำ ${l[0]} / กอง ${i<8?l[1].toLocaleString():'ไม่จำกัด'}`,i)));
 for(let n=2;n<=8;n++)$('np').add(new Option(n+' คน',n,n==4,n==4));
+var dealId=0,wallet=100000;try{const w=localStorage.maoWallet;if(w!==undefined&&w!==null)wallet=+w||0}catch(e){}
 var G=false,ME=0,db=null,room=null,seen={},waitR=null,askR=null,st_t=0;
 const rid=()=>Math.random().toString(36).slice(2,10),cid=rid();
 let min,cap,P,pot,D,turn,card,busy,timer,clock,starter,left,king,wait;
@@ -103,59 +104,61 @@ function deal(){D=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)D.push({r,s});
 for(let i=51;i;i--){const j=Math.random()*(i+1)|0;[D[i],D[j]]=[D[j],D[i]]}
 P.forEach(p=>p.h=D.splice(0,4).sort((a,b)=>a.s-b.s||a.r-b.r))}
 function pay(p,n){p.m-=n;p.in+=n;pot+=n}
-function ante(){pot=0;king=null;P.forEach(p=>{p.in=0;if(p.open)return;if(p.m<min)p.m=min*100;pay(p,min)})}
+function ante(){pot=0;king=null;P.forEach((p,i)=>{p.in=0;if(p.open)return;if(p.m<min&&i&&!p.cid)p.m=min*100;pay(p,Math.max(0,Math.min(p.m,min)))})}
 function show(){sync();$('seats').innerHTML=P.map((p,i)=>{const a=Math.PI/2+(i-ME)*2*Math.PI/P.length;
-return `<div data-i="${i}" class="seat${i==turn?' on':''}" style="left:${50+40*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${p.fl?`<span class="fl">${p.fl}</span>`:''}${i===king?'<span class="chain"></span>':''}${i==starter?'<i class="pile"></i>':''}${p.emo?`<span class="bub">${p.emo}</span>`:''}<div class="av">${AV[i]}</div>${p.n}<br>${f(p.m)}<br><span style="color:#ffe44d">ลง ${f(p.in)}</span><div class="mini">${(p.show||[]).map(c=>el(c)).join('')}</div></div>`}).join('');
+return `<div data-i="${i}" class="seat${i==turn?' on':''}" style="left:${50+40*Math.cos(a)}%;top:${50+39*Math.sin(a)}%">${p.fl?`<span class="fl">${p.fl}</span>`:''}${i===king?'<span class="chain"></span>':''}${i==starter?'<i class="pile"></i>':''}${p.emo?`<span class="bub">${p.emo}</span>`:''}<div class="av">${AV[i]}</div>${p.n}<br>${f(p.m)}<br><span style="color:#ffe44d">${Math.round(p.in*100/(P.reduce((t,x)=>t+x.in,0)||1))}% (${f(p.in)})</span><div class="mini">${(p.show||[]).map(c=>el(c)).join('')}</div></div>`}).join('');
 $('pot').textContent=f(pot);$('cap').textContent=(king!==null?'เจ้เหมา: '+P[king].n:cap<Infinity?'เป็นเจ้เหมาเมื่อกองถึง '+f(cap):'ไม่จำกัด');
 $('hand').innerHTML=P[ME].h.map(c=>el(c,card&&beats(card)(c))).join('');
 $('flip').innerHTML=card?el(card):'<span class="c">?</span>';
 const me=turn==ME&&!busy,max=Math.max(1,Math.min(pot,P[ME].m)),b=$('bet');
 b.min=Math.min(min,max);b.max=max;b.disabled=false;bv();$('free').hidden=!me||!trip(P[ME]).length;
 $('ok').disabled=$('skip').disabled=!me;$('all').disabled=!me||P[ME].m<pot}
-function ring(on){if(G&&!on){}clearInterval(clock);const paint=s=>{$('ring').style.background=`conic-gradient(${s>10?'#6dff8c':'#ff5a4d'} ${s*12}deg,#0006 0)`;$('sec').textContent=on?Math.ceil(s):''};
-if(!on)return paint(0);const end=Date.now()+30000;paint(30);
+function ring(on){if(G&&!on){}clearInterval(clock);const paint=s=>{$('ring').style.background=`conic-gradient(${s>10?'#6dff8c':'#ff5a4d'} ${s*18}deg,#0006 0)`;$('sec').textContent=on?Math.ceil(s):''};
+if(!on)return paint(0);const end=Date.now()+20000;paint(20);
 clock=setInterval(()=>{const s=(end-Date.now())/1000;if(s<=0){if(!G){say('หมดเวลา ข้าม');skip()}}else paint(s)},200)}
 function big(html,ms,then){$('big').innerHTML='<div>'+html+'</div>';$('big').style.display='grid';timer=setTimeout(()=>{$('big').style.display='none';then()},ms)}
 function shuffle(who,fresh){busy=true;starter=turn=who;ring(false);seat();say(P[who].n+' สับไพ่และแจกใหม่');log('— เริ่มรอบที่ '+(++round)+' —');
-big('<div class="deck"><i></i><i></i><i></i></div><h2>'+P[who].n+' สับไพ่และแจกใหม่</h2>',2400,()=>{if(fresh)ante();deal();left=P.length;next()})}
+big('<div class="deck"><i></i><i></i><i></i></div><h2>'+P[who].n+' สับไพ่และแจกใหม่</h2>',2400,()=>{if(fresh)ante();deal();left=P.length;card=null;P.forEach(p=>{p.fl='';p.show=[]});dealId++;show();timer=setTimeout(next,P.length*440+700)})}
 function pass(){wait++;left--;if(left<=0){busy=true;show();timer=setTimeout(()=>shuffle((starter+1)%P.length),1000)}else{turn=(turn+1)%P.length;next()}}
-function split(){clearTimeout(timer);askR=null;$('big').style.display='none';busy=true;log('เจ้เหมา '+P[turn].n+' กระจายกอง '+f(pot));king=null;const sum=P.reduce((t,x)=>t+x.in,0)||1;
-P.forEach(x=>{const n=Math.floor(pot*x.in/sum);x.m+=n;x.fl='+'+n.toLocaleString()});pot=0;show();say('เจ้เหมากระจายกองกลาง คืนตามที่ลง');
+function split(){clearTimeout(timer);askR=null;$('big').style.display='none';busy=true;log('เจ้เหมา '+P[turn].n+' ผันกอง '+f(pot));king=null;const sum=P.reduce((t,x)=>t+x.in,0)||1;
+P.forEach(x=>{const n=Math.floor(pot*x.in/sum);x.m+=n;x.fl='+'+n.toLocaleString()});pot=0;show();say('เจ้เหมาผันกองกลาง คืนตามที่ลง');
 timer=setTimeout(()=>shuffle((turn+1)%P.length,true),2500)}
-function ask(){busy=true;show();if(P[turn].cid){askR=turn;say(P[turn].n+' เป็นเจ้เหมา กำลังเลือก');timer=setTimeout(split,30000);show();return}
+function ask(){busy=true;show();if(P[turn].cid){askR=turn;say(P[turn].n+' เป็นเจ้เหมา กำลังเลือก');timer=setTimeout(split,20000);show();return}
 if(turn){Math.random()<.5?split():(say(P[turn].n+' เลือกเล่นต่อ'),timer=setTimeout(act,1200));return}
-$('big').innerHTML='<div><h1>คุณเป็นเจ้เหมา</h1><h2>กองกลาง '+f(pot)+'</h2><button class="b" id="sp">กระจายเงิน</button><button class="b" id="go2">เล่นต่อ</button><p>ไม่เลือกใน 30 วิ จะกระจาย</p></div>';$('big').style.display='grid';
-$('sp').onclick=split;$('go2').onclick=()=>{clearTimeout(timer);$('big').style.display='none';act()};timer=setTimeout(split,30000)}
+$('big').innerHTML='<div><h1>คุณเป็นเจ้เหมา</h1><h2>กองกลาง '+f(pot)+'</h2><button class="b" id="sp">ผันเงิน</button><button class="b" id="go2">เล่นต่อ</button><p>ไม่เลือกใน 20 วิ จะผัน</p></div>';$('big').style.display='grid';
+$('sp').onclick=split;$('go2').onclick=()=>{clearTimeout(timer);$('big').style.display='none';act()};timer=setTimeout(split,20000)}
 var idle=false;
 function next(){card=null;P.forEach(p=>{p.fl='';p.show=[]});
 idle=P.filter(p=>!p.open).length<2;if(idle){busy=true;ring(false);show();say('รอเพื่อนเข้าห้อง (แตะ ➕ ดูวิธีชวน)');return}
 if(P[turn].open){pass();return}
-if(P[turn].m<min)P[turn].m=min*100;
+if(P[turn].m<=0){const q=P[turn];if(turn&&!q.cid)q.m=min*100;else if(P.every((x,i)=>x.open||(i&&!x.cid)||x.m<=0)){busy=true;ring(false);show();say('เงินหมด กด ↩ ออกไปเติมเงินก่อน');return}else{say(q.n+' เงินหมด');pass();return}}
 if(king===turn&&wait>=P.length-1)ask();else act()}
 function act(){busy=false;show();
 if(turn==0){bv();say('ตาคุณ');ring(true)}
-else if(P[turn].cid){ring(false);waitR=turn;say('ตาของ '+P[turn].n);timer=setTimeout(()=>remote({t:'skip'}),32000);show()}
-else{ring(false);say(P[turn].n+' กำลังคิด…');busy=true;timer=setTimeout(bot,1200)}}
+else if(P[turn].cid){ring(false);waitR=turn;say('ตาของ '+P[turn].n);timer=setTimeout(()=>remote({t:'skip'}),22000);show()}
+else{ring(false);say(P[turn].n+' กำลังคิด…');busy=true;timer=setTimeout(bot,300)}}
 function skip(){if(busy)return;busy=true;ring(false);st.skip++;save();log(P[0].n+' ข้าม');pass()}
 function bot(){const p=P[turn];
 if(p.open){pass();return}
 if(trip(p).length){play(pot,true);return}
 const odds=[0,1,2,3].reduce((t,s)=>{const c=p.h.filter(x=>x.s==s);return t+(c.length?Math.max(...c.map(x=>x.r))-1-c.length:0)},0)/48;
-if(odds<.25){p.st.skip++;log(p.n+' ข้าม');say(p.n+' ขอข้าม');timer=setTimeout(pass,900);return}
-play(Math.min(p.m,pot,odds>.7?pot:Math.max(min,odds>.5?min*3:min)))}
+const dl=odds<.25?500+Math.random()*800:1500+odds*2000+Math.random()*1500;timer=setTimeout(()=>{if(odds<.25){p.st.skip++;log(p.n+' ข้าม');say(p.n+' ขอข้าม');timer=setTimeout(pass,900);return}
+play(Math.min(p.m,pot,odds>.7?pot:Math.max(min,odds>.5?min*3:min)))},dl)}
 function play(bet,free){const i=turn,p=P[i],all=free||bet>=pot;busy=true;ring(false);card=D.pop();const full=!free&&p.m>=pot&&bet>=pot,hit=p.h.filter(beats(card)),won=hit.length>0;let n;
-if(won){n=Math.min(bet,pot);p.m+=n;pot-=n;p.fl=(all?'🎉 เหมา +':'+')+n.toLocaleString();say(p.n+' ได้!')}
-else{n=free?0:Math.min(bet,p.m);pay(p,n);p.fl=free?'🛡️ กันแตก':'🤕 -'+n.toLocaleString();say(p.n+(free?' กันแตก!':' แตก!'))}
+if(!won&&trip(p).length)free=true;
+if(won){n=Math.min(bet,pot);p.m+=n;pot-=n;p.fl=(all?'+':'+')+n.toLocaleString();say(p.n+' ได้!')}
+else{n=free?0:Math.min(bet,p.m);pay(p,n);p.fl=free?'🛡️ กันแตก':'-'+n.toLocaleString();say(p.n+(free?' กันแตก!':' แตก!'))}
 const three=free?trip(p):[],low=hit[0];p.show=won&&!three.includes(low)?[...three,low]:won?three:free?three:[];
 log(`${p.n} ${free?'เหมาฟรี(ตอง)':all?'เหมา':'ลง '+f(bet)} เปิด ${label(card)} → ${won?'ชนะด้วย '+label(low)+' +'+f(n):free?'กันแตก':'แตก -'+f(n)}`);
 if(i&&Math.random()<.5)react(i,won?'😆':'😤');
 if(i){const b=p.st;b.bet++;if(all){b.all++;if(won)b.allwin++}if(!won&&!free)b.lose++}
+if(all&&(won||n>0))p.fx=(won?'w':'l')+Date.now();
 if(!i){st.bet++;if(all){st.all++;if(won)st.allwin++}if(!won&&!free)st.lose++;save()}
 if(pot<cap)king=null;else if(!won&&n>0&&(king===null||full)){king=i;wait=0}
 show();
 timer=setTimeout(()=>{pot<=0?shuffle((i+1)%P.length,true):pass()},won&&all?3800:2600)}
-$('go').onclick=()=>{G=false;ME=0;room=rid();seen={};waitR=askR=null;[min,cap]=L[$('lv').value];
-P=Array.from({length:+$('np').value},(_,i)=>({n:i?'บอท '+i:clean($('nm').value)||'คุณ',m:min*100,in:0,h:[],fl:'',open:i>0&&$('wait').checked,st:{bet:0,skip:0,all:0,allwin:0,lose:0}}));
+$('go').onclick=()=>{if(wallet<L[$('lv').value][0]){$('net').textContent='เงินไม่พอ กดเติมเงินก่อน';return}G=false;ME=0;room=rid();seen={};waitR=askR=null;[min,cap]=L[$('lv').value];
+P=Array.from({length:+$('np').value},(_,i)=>({n:i?'บอท '+i:clean($('nm').value)||'คุณ',m:i?min*100:wallet,in:0,h:[],fl:'',open:i>0&&$('wait').checked,st:{bet:0,skip:0,all:0,allwin:0,lose:0}}));
 $('lobby').hidden=true;$('game').hidden=false;round=0;$('log').textContent='';turn=0;card=null;$('bet').value=min;ante();deal();busy=true;show();shuffle(0)};
 $('bet').oninput=bv;
 $('free').onclick=()=>{if(!busy&&trip(P[0]).length)play(pot,true)};
@@ -180,9 +183,9 @@ const clean=t=>String(t||'').replace(/[<>&"'`]/g,'').trim().slice(0,120);
 for(const id of ['ok','all','skip','free']){const o=$(id).onclick;$(id).onclick=()=>{if(!G)return o();tx({t:id=='ok'?'bet':id,bet:+$('bet').value});busy=true;ring(false);show()}}
 const back=$('back').onclick;$('back').onclick=()=>{back();G=false;room=null};
 function sync(){if(!db||G||!room||st_t)return;st_t=setTimeout(()=>{st_t=0;if(G||!room)return;
-const j=JSON.stringify({room,P,pot,cap:isFinite(cap)?cap:0,min,turn,card,busy,king,starter,askR,msg:$('msg').textContent,log:[...($('log').children||[])].slice(-40).map(e=>[e.textContent,e.className])},(k,x)=>k=='et'?undefined:x);
+const j=JSON.stringify({room,dealId,P,pot,cap:isFinite(cap)?cap:0,min,turn,card,busy,king,starter,askR,msg:$('msg').textContent,log:[...($('log').children||[])].slice(-40).map(e=>[e.textContent,e.className])},(k,x)=>k=='et'?undefined:x);
 db.doc('game/state').set({j}).catch(()=>$('msg').textContent='ส่งข้อมูลไม่ได้ ตรวจกฎของฐานข้อมูล')},400)}
-function seat(){for(const[c,n]of Object.entries(seen)){if(P.some(p=>p.cid===c))continue;let i=P.findIndex(p=>p.open);if(i<0)i=P.findIndex((p,k)=>k&&!p.cid);if(i<0)return;Object.assign(P[i],{open:false,cid:c,n:n.name||'เพื่อน',st:{bet:0,skip:0,all:0,allwin:0,lose:0}})}}
+function seat(){for(const[c,n]of Object.entries(seen)){if(P.some(p=>p.cid===c))continue;let i=P.findIndex(p=>p.open);if(i<0)i=P.findIndex((p,k)=>k&&!p.cid);if(i<0)return;Object.assign(P[i],{open:false,m:n.w||0,cid:c,n:n.name||'เพื่อน',st:{bet:0,skip:0,all:0,allwin:0,lose:0}})}}
 function remote(a){const p=P[turn];
 if(a.t=='split'||a.t=='go'){if(askR!==turn)return;clearTimeout(timer);askR=null;a.t=='split'?split():act();return}
 if(waitR!==turn||busy)return;
@@ -194,24 +197,24 @@ else if(a.t=='all')play(pot);
 else play(Math.max(1,Math.min(Math.floor(+a.bet)||min,pot,p.m)))}
 const seqs={};
 function onActs(q){if(G||!room)return;q.docs.forEach(d=>{const a=d.data(),c=d.id;if(!a||a.room!==room||seqs[c]===a.seq)return;seqs[c]=a.seq;
-if(a.t=='join'){seen[c]={name:clean(a.name)};$('msg').textContent=seen[c].name+' เข้าห้องแล้ว';if(P.some(p=>p.open)){seat();if(idle){idle=false;shuffle(0,true)}else show()}return}
+if(a.t=='join'){seen[c]={name:clean(a.name),w:Math.max(0,+a.w||0)};const old=P.find(x=>x.cid===c);if(old)old.m=seen[c].w;$('msg').textContent=seen[c].name+' เข้าห้องแล้ว';if(P.some(p=>p.open)){seat();if(idle){idle=false;shuffle(0,true)}else show()}return}
 const i=P.findIndex(p=>p.cid===c);if(i<0)return;
 if(a.t=='chat')log(P[i].n+': '+clean(a.text),'');
 else if(a.t=='emo')react(i,clean(a.m).slice(0,4));
 else if(i===turn)remote(a)})}
 let last='',queue=Promise.resolve(),seq=0;
-function tx(a){const d={...a,room,seq:Date.now()+'-'+(++seq),name:clean($('nm').value)};queue=queue.then(()=>db.doc('act/'+cid).set(d)).catch(()=>{$('net').textContent=$('msg').textContent='ส่งไม่ได้ ตรวจกฎของฐานข้อมูล'})}
+function tx(a){const d={...a,room,seq:Date.now()+'-'+(++seq),name:clean($('nm').value),w:wallet};queue=queue.then(()=>db.doc('act/'+cid).set(d)).catch(()=>{$('net').textContent=$('msg').textContent='ส่งไม่ได้ ตรวจกฎของฐานข้อมูล'})}
 function onState(d){if(!G||!d.exists)return;let v;try{v=JSON.parse(d.data().j,(k,x)=>typeof x=='string'?clean(x):x)}catch(e){return}
 if(v.room!==room){room=v.room;tx({t:'join'})}
 const i=v.P.findIndex(p=>p.cid===cid);
 if(i<0){$('net').textContent='พบห้องแล้ว รอเจ้าของห้องแจกรอบใหม่';return}
-ME=i;({P,pot,min,turn,card,busy,king,starter}=v);cap=v.cap||Infinity;
+ME=i;({dealId,P,pot,min,turn,card,busy,king,starter}=v);cap=v.cap||Infinity;
 $('lobby').hidden=true;$('game').hidden=false;show();
 const mine=turn===ME&&!busy,key=mine?turn+'|'+pot+'|'+v.log.length:'';
 if(key!==last){last=key;ring(mine);if(mine)$('bet').value=min;bv()}
 $('msg').textContent=mine?'ตาคุณ':v.msg;
 $('log').textContent='';v.log.forEach(([t,c])=>{const e=document.createElement('p');e.textContent=t;e.className=c;$('log').append(e)});
-if(v.askR===ME){$('big').innerHTML='<div><h1>คุณเป็นเจ้เหมา</h1><button class="b" id="sp">กระจายเงิน</button><button class="b" id="go2">เล่นต่อ</button></div>';$('big').style.display='grid';
+if(v.askR===ME){$('big').innerHTML='<div><h1>คุณเป็นเจ้เหมา</h1><button class="b" id="sp">ผันเงิน</button><button class="b" id="go2">เล่นต่อ</button></div>';$('big').style.display='grid';
 for(const[id,t]of[['sp','split'],['go2','go']])$(id).onclick=()=>{tx({t});$('big').style.display='none'}}else $('big').style.display='none'}
 let unsub;
 $('join').onclick=()=>{if(!db){$('net').textContent='ยังเชื่อมออนไลน์ไม่ได้ ตรวจค่า Firebase';return}
@@ -253,5 +256,47 @@ if(p.open){$('prof').innerHTML='<h2>ชวนเพื่อน</h2><p>1. กล
 if(!G)btn('ให้บอทนั่ง',()=>{Object.assign(p,{open:false,cid:null,n:'บอท '+i,m:min*100});if(idle){idle=false;shuffle(0,true)}});
 btn('ปิด',()=>{});$('prof').hidden=false;return}
 o(e);if(!G&&i)btn(p.cid?'เอาออก เปิดที่ว่าง':'เปิดที่ว่างให้เพื่อน',()=>{if(p.cid)delete seen[p.cid];Object.assign(p,{open:true,cid:null,in:0});if(king===i)king=null;if(turn===i&&waitR===i){clearTimeout(timer);waitR=null;pass()}})}})();
+</script>
+<style>
+.tm{position:absolute;left:50%;top:-4px;width:46px;height:46px;margin-left:-23px;border-radius:50%;pointer-events:none;-webkit-mask:radial-gradient(transparent 60%,#000 62%);mask:radial-gradient(transparent 60%,#000 62%)}
+.sec{position:absolute;right:4px;top:0;background:#000;border-radius:9px;padding:0 5px;font-size:12px}
+.coin,.fly{position:fixed;z-index:6;pointer-events:none;transition:all .7s ease-in}
+.coin{width:24px;height:24px;border-radius:50%;background:#ffcf2e;border:3px double #9a6b00;color:#7a4d00;font:bold 13px/18px Itim;text-align:center;box-sizing:border-box}
+.fly{width:26px;height:38px;background:#c51f3a;border:2px solid #fff;border-radius:5px;transition:all .35s ease-out}
+.boom{position:fixed;left:0;right:0;top:28%;z-index:6;pointer-events:none;text-align:center;font-size:44px;color:#ffe44d;text-shadow:0 0 18px #ff8800,0 4px #000;animation:boom 2.4s forwards}
+.boom.l{color:#ff6b6b;text-shadow:0 0 18px #c00,0 4px #000;animation-name:shake}.boom b{display:block;font-size:80px}
+@keyframes boom{0%{transform:scale(.2)}20%{transform:scale(1.3)}35%,85%{transform:scale(1)}100%{opacity:0}}
+@keyframes shake{0%{transform:scale(2)}15%,35%,55%{transform:translateX(-14px)}25%,45%,65%{transform:translateX(14px)}100%{opacity:0}}
+#hand .c{touch-action:none;user-select:none;-webkit-user-select:none}#hand .c.down{background:repeating-linear-gradient(45deg,#c51f3a 0 5px,#8d1228 5px 10px);color:transparent}
+</style>
+<script>
+(()=>{const save=()=>{try{localStorage.maoWallet=wallet}catch(e){}$('wal').textContent=f(wallet)};save();
+$('top-up').onclick=()=>{wallet+=100000;save();$('net').textContent=''};
+let key='',order=[],up=new Set(),drag=null,seenDeal=0,t0=0,tk='',lastFl=[],lastFx=[];
+const id=c=>c.r+'-'+c.s,mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+function fly(cls,a,b,delay,txt){setTimeout(()=>{const e=document.createElement('i');e.className=cls;e.textContent=txt||'';e.style.left=a[0]+'px';e.style.top=a[1]+'px';document.body.append(e);e.getBoundingClientRect();e.style.left=b[0]+'px';e.style.top=b[1]+'px';setTimeout(()=>e.remove(),750)},delay)}
+function hand(){const h=P[ME]&&P[ME].h;if(!h||drag)return;const k=h.map(id).sort().join();
+if(k!==key){key=k;order=h.map(id);up=new Set()}
+$('hand').innerHTML='';order.forEach(x=>{const c=h.find(y=>id(y)===x);if(!c)return;const t=document.createElement('template');t.innerHTML=el(c,card&&beats(card)(c));const e=t.content.firstChild;if(!up.has(x))e.classList.add('down');
+e.onpointerdown=ev=>{drag={x:ev.clientX,moved:false};e.setPointerCapture(ev.pointerId)};
+e.onpointermove=ev=>{if(!drag)return;const d=ev.clientX-drag.x;if(Math.abs(d)>8)drag.moved=true;e.style.transform=`translate(${d}px,-10px)`};
+e.onpointerup=ev=>{if(!drag)return;const m=drag.moved;drag=null;if(m){const others=[...$('hand').querySelectorAll('.c')].filter(o=>o!==e),at=others.filter(o=>mid(o)[0]<ev.clientX).length;order.splice(order.indexOf(x),1);order.splice(at,0,x)}else up.add(x);show()};
+e.onpointercancel=()=>{drag=null;show()};$('hand').append(e)});
+if(up.size<order.length){const b=document.createElement('button');b.className='b';b.textContent='เปิดหมด';b.onclick=()=>{order.forEach(x=>up.add(x));show()};$('hand').append(b)}}
+const s0=show;show=function(){s0();if(!P||!P[ME])return;hand();
+wallet=P[ME].m;save();
+const seats=[...document.querySelectorAll('#seats .seat')],pot_=$('pot');
+const opened=up.size>=order.length,shield=opened&&trip(P[ME]).length;$('free').hidden=$('free').hidden||!opened;
+if(shield&&seats[ME])seats[ME].insertAdjacentHTML('beforeend','<span style="position:absolute;left:2px;top:14px;font-size:24px">🛡️</span>');
+P.forEach((p,i)=>{const d=seats[i];if(!d)return;
+if(p.fl&&p.fl!==lastFl[i]&&/^[+-]/.test(p.fl)){const a=mid(pot_),b=mid(d),[from,to]=p.fl[0]==='+'?[a,b]:[b,a];for(let k=0;k<8;k++)fly('coin',from,to,k*70,'T')}lastFl[i]=p.fl;
+if(p.fx&&p.fx!==lastFx[i]){lastFx[i]=p.fx;if(Date.now()-p.fx.slice(1)<8000){const w=p.fx[0]==='w',e=document.createElement('div');e.className='boom'+(w?'':' l');e.innerHTML=`<b>${w?'🏆':'💥'}</b>${p.n} ${w?'เหมาแตกกอง!':'เหมาพลาด!'}<br>${p.fl}`;document.body.append(e);setTimeout(()=>e.remove(),2400)}}});
+if(dealId!==seenDeal){seenDeal=dealId;const from=mid($('mid'));for(let r=0;r<4;r++)seats.forEach((d,i)=>{if(!P[i].open)fly('fly',from,mid(d),(r*seats.length+i)*110)})}};
+setInterval(()=>{if(!P||$('game').hidden)return;const k=turn+'|'+dealId+'|'+$('log').children.length;const d=document.querySelectorAll('#seats .seat')[turn];if(!d)return;
+if(busy&&card){d.querySelectorAll('.tm,.sec').forEach(e=>e.remove());return}
+if(k.split('|').slice(0,2).join()!==tk){tk=k.split('|').slice(0,2).join();t0=Date.now()}
+const left=turn===ME&&!busy?+$('sec').textContent||0:Math.max(0,20-(Date.now()-t0)/1000);let r=d.querySelector('.tm');if(!r){d.insertAdjacentHTML('beforeend','<span class="tm"></span><span class="sec"></span>');r=d.querySelector('.tm')}
+r.style.background=`conic-gradient(${left>7?'#6dff8c':'#ff5a4d'} ${left*18}deg,#0008 0)`;d.querySelector('.sec').textContent=Math.ceil(left)},200);
+})();
 </script>
 </body></html>
