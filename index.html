@@ -368,10 +368,18 @@ const x=it(L.fx),key=p.fl&&/^[+-]/.test(p.fl)?p.fl:'';if(x&&key&&key!==lastF[i])
 const t=p.thr;if(t&&t.id!==lastT[i]){lastT[i]=t.id;const to=seats[t.to];if(to){const e=put('thr',t.e,mid(d),t.bw),end=mid(to);e.getBoundingClientRect();e.style.left=end[0]+'px';e.style.top=end[1]+'px';e.style.transform='translate(-50%,-50%) rotate(360deg)';
 setTimeout(()=>{e.style.transform='translate(-50%,-50%) scale(2)';if(t.e==='🥚')e.textContent='🍳';if(t.e==='💣')e.textContent='💥'},750);setTimeout(()=>e.remove(),2000)}}});};
 new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>{if(!P||!n.classList||!n.classList.contains('boom'))return;const p=P.find(p=>n.textContent.includes(p.n)),x=p&&p.look&&it(p.look.fx);if(x)n.querySelector('b').textContent=x[3].split('|')[n.classList.contains('l')?1:0]}))).observe(document.body,{childList:true});
-const o=$('seats').onclick;$('seats').onclick=e=>{const d=e.target.closest('.seat');if(!d)return;const to=+d.dataset.i;o(e);if(to===ME||P[to].open)return;
+const o=$('seats').onclick;$('seats').onclick=e=>{const d=e.target.closest('.seat');if(!d)return;const to=+d.dataset.i;o(e);if(P[to].open)return;
+const L=P[to].look||{},a=it(L.av),head=$('prof').firstElementChild;if(a&&head){if(L.av==='ph'&&L.photo){head.textContent='';const im=new Image();im.src=L.photo;im.style.cssText='width:120px;height:120px;border-radius:14px';head.append(im)}else head.textContent=a[3];if((L.bw||'').split(',').includes('av'))head.style.filter='grayscale(1)'}
+if(to===ME)return;
 const row=document.createElement('p'),own=SHOP.own(),mine=SHOP.ITEMS.filter(x=>x[2]==='th'&&own[x[0]]);
 if(!mine.length)row.textContent='ซื้อของโยนได้ในร้านค้าหน้าแรก';
 mine.forEach(x=>{const b=document.createElement('button');b.className='b';b.textContent=x[3];const bw=own[x[0]]==='bw';if(bw)b.style.filter='grayscale(1)';b.onclick=()=>{$('prof').hidden=true;if(G)tx({t:'throw',to,e:x[3],bw});else thr(0,to,x[3],bw)};row.append(b)});$('prof').append(row)};
 })();
+</script>
+<script>
+(()=>{const F={b1:['linear-gradient(135deg,#ffd54a,#fffdf0 45%,#ffd54a)','#b8860b'],b2:['linear-gradient(135deg,#c9a7ff,#fff 45%,#8ff0ff)','#6a2c91']};
+const paint=(list,p)=>{const L=p&&p.look,k=L&&F[L.back];if(!k)return;const gray=(L.bw||'').split(',').includes('back');list.forEach(c=>{if(c.classList.contains('down')||c.textContent==='?')return;c.style.background=k[0];if(!c.classList.contains('win'))c.style.borderColor=k[1];c.style.filter=gray?'grayscale(1)':''})};
+const s0=show;show=function(){s0();if(!P)return;paint(document.querySelectorAll('#flip .c'),P[turn]);paint(document.querySelectorAll('#myhand .c'),P[ME]);
+document.querySelectorAll('#seats .seat').forEach((d,i)=>paint(d.querySelectorAll('.mini .c'),P[i]))};})();
 </script>
 </body></html>
