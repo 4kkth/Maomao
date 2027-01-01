@@ -142,7 +142,7 @@ function bot(){const p=P[turn];
 if(p.open){pass();return}
 if(trip(p).length){play(pot,true);return}
 const odds=[0,1,2,3].reduce((t,s)=>{const c=p.h.filter(x=>x.s==s);return t+(c.length?Math.max(...c.map(x=>x.r))-1-c.length:0)},0)/48;
-const dl=odds<.25?500+Math.random()*800:1500+odds*2000+Math.random()*1500;timer=setTimeout(()=>{const r=Math.random,[sk,ma,mul]=[[.45,.85,2],[.08,.4,5],[.25,.7,3],[r()*.5,r(),1+(r()*8|0)]][(turn+off)%4];if(odds<sk){p.st.skip++;log(p.n+' ข้าม');say(p.n+' ขอข้าม');timer=setTimeout(pass,900);return}
+const dl=odds<.25?500+Math.random()*800:1500+odds*2000+Math.random()*1500;timer=setTimeout(()=>{const r=Math.random,[sk,ma,mul]=[[.5,.8,2],[.34,.62,4],[.44,.72,3],[.3+r()*.18,.6+r()*.2,1+(r()*4|0)]][(turn+off)%4];if(odds<sk){p.st.skip++;log(p.n+' ข้าม');say(p.n+' ขอข้าม');timer=setTimeout(pass,900);return}
 play(Math.min(p.m,pot,odds>ma?pot:Math.max(min,odds>(sk+ma)/2?min*mul:min)))},dl)}
 function play(bet,free){const i=turn,p=P[i],all=free||bet>=pot;busy=true;ring(false);card=D.pop();const full=!free&&p.m>=pot&&bet>=pot,hit=p.h.filter(beats(card)),won=hit.length>0;let n;
 if(!won&&trip(p).length)free=true;
@@ -157,9 +157,9 @@ if(!i){st.bet++;if(all){st.all++;if(won)st.allwin++}if(!won&&!free)st.lose++;sav
 if(pot<cap)king=null;else if(!won&&n>0&&(king===null||full)){king=i;wait=0}
 show();
 timer=setTimeout(()=>{pot<=0?shuffle((i+1)%P.length,true):pass()},won&&all?3800:2600)}
-$('go').onclick=()=>{NM=['ต้น','แจง','บอย','มายด์','โจ','ฝน','กอล์ฟ','นุ่น','เต้','แพร'].sort(()=>Math.random()-.5);off=Math.random()*4|0;if(wallet<L[$('lv').value][0]){$('net').textContent='เงินไม่พอ กดเติมเงินก่อน';return}G=false;ME=0;room=rid();seen={};waitR=askR=null;[min,cap]=L[$('lv').value];
+$('go').onclick=()=>{NM=['ต้น_99','Mint★','เจ๊แดง♛','x_Boss_x','ฝน☂','KOI88','ลุงหมาน','Nook~','โจ้ JR.','ป้าแมว🐱','Beam7','กอล์ฟ⛳','ZeeZaa','น้องพลอย','อาร์ม#1','เสี่ยโอ๋','Mark2547','แบงค์฿','JaJa☆','ตูน♪'].sort(()=>Math.random()-.5);off=Math.random()*4|0;if(wallet<L[$('lv').value][0]){$('net').textContent='เงินไม่พอ กดเติมเงินก่อน';return}G=false;ME=0;room=rid();seen={};waitR=askR=null;[min,cap]=L[$('lv').value];
 P=Array.from({length:+$('np').value},(_,i)=>({n:i?NM[i-1]:clean($('nm').value)||'คุณ',m:i?5000:wallet,in:0,h:[],fl:'',open:i>0&&$('wait').checked,st:{bet:0,skip:0,all:0,allwin:0,lose:0}}));
-$('lobby').hidden=true;$('game').hidden=false;round=0;$('log').textContent='';turn=0;card=null;$('bet').value=min;ante();deal();busy=true;show();shuffle(0)};
+$('lobby').hidden=true;$('game').hidden=false;round=0;$('log').textContent='';turn=0;card=null;$('bet').value=min;P.forEach((p,i)=>{if(!i)return;const k=(i+off)%4,t=30+(Math.random()**2*2500|0),v=()=>.9+Math.random()*.2,skip=Math.round(t*[.78,.42,.7,.54][k]*v()),bet=t-skip,all=Math.min(bet,Math.round(t*[.004,.05,.012,.022][k]*v()));p.st={skip,bet,all,allwin:Math.round(all*.72*v()),lose:Math.round(bet*(1-[.58,.47,.55,.49][k]*v()))};p.st.allwin=Math.min(all,p.st.allwin)});ante();deal();busy=true;show();shuffle(0)};
 $('bet').oninput=bv;
 $('free').onclick=()=>{if(!busy&&trip(P[0]).length)play(pot,true)};
 $('ok').onclick=()=>{if(!busy)play(+$('bet').value)};
@@ -171,10 +171,10 @@ function react(i,m){if(G){tx({t:'emo',m});return}const p=P[i];p.emo=m;show();cle
 ['😆','😤','😢','😱','👏','😎'].forEach(m=>{const b=document.createElement('button');b.textContent=m;b.onclick=()=>{$('emo').hidden=true;react(0,m)};$('emo').append(b)});
 $('eb').onclick=()=>$('emo').hidden=!$('emo').hidden;
 $('cb').onclick=()=>{$('chat').hidden=false;$('log').scrollTop=1e9};$('cx').onclick=()=>$('chat').hidden=true;
-const send=()=>{const t=$('txt').value.trim();if(t){G?tx({t:'chat',text:t}):log((P?P[0].n:'คุณ')+': '+t,'');$('txt').value=''}};
+const send=()=>{const t=$('txt').value.trim();if(t){G?tx({t:'chat',text:t}):(log((P?P[0].n:'คุณ')+': '+t,''),P&&P[0]&&(P[0].say={t:clean(t),id:Date.now()+''},show()));$('txt').value=''}};
 $('send').onclick=send;$('txt').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)send()};
 $('seats').onclick=e=>{const d=e.target.closest('.seat');if(!d)return;const i=+d.dataset.i,p=P[i];
-$('prof').innerHTML=`<div style="font-size:48px">${AV[i]}</div><h2>${p.n}</h2><p>เงินปัจจุบัน <b>${f(p.m)}</b></p><p>${info(i===ME&&!G?st:p.st)}</p><small>${i?'สถิติบอทนับเฉพาะห้องนี้':'สถิติตลอดชีพในเครื่องนี้'}</small><br><button class="b" id="px">ปิด</button>`;
+$('prof').innerHTML=`<div style="font-size:48px">${AV[i]}</div><h2>${p.n}</h2><p>เงินปัจจุบัน <b>${f(p.m)}</b></p><p>${info(i===ME&&!G?st:p.st)}</p><small>${i&&!p.cid?'🤖 บอท · ประวัติเป็นค่าสมมติ':'สถิติผู้เล่น'}</small><br><button class="b" id="px">ปิด</button>`;
 $('prof').hidden=false;$('px').onclick=()=>$('prof').hidden=true};
 $('back').onclick=()=>{clearTimeout(timer);clearInterval(clock);$('big').style.display='none';$('chat').hidden=$('prof').hidden=true;$('game').hidden=true;$('lobby').hidden=false};
 stats();
@@ -202,7 +202,7 @@ const seqs={};
 function onActs(q){if(G||!room)return;q.docs.forEach(d=>{const a=d.data(),c=d.id;if(!a||a.room!==room||seqs[c]===a.seq)return;seqs[c]=a.seq;
 if(a.t=='join'){seen[c]={name:clean(a.name),w:Math.max(0,+a.w||0),look:vl(a.look)};const old=P.find(x=>x.cid===c);if(old){old.m=seen[c].w;old.look=seen[c].look}$('msg').textContent=seen[c].name+' เข้าห้องแล้ว';if(P.some(p=>p.open)){seat();if(idle){idle=false;shuffle(0,true)}else show()}return}
 const i=P.findIndex(p=>p.cid===c);if(i<0)return;
-if(a.t=='chat')log(P[i].n+': '+clean(a.text),'');
+if(a.t=='chat')(P[i].say={t:clean(a.text),id:Date.now()+''},log(P[i].n+': '+clean(a.text),''),show());
 else if(a.t=='throw')thr(i,a.to,a.e,a.bw);
 else if(a.t=='emo')react(i,clean(a.m).slice(0,4));
 else if(i===turn)remote(a)})}
@@ -356,7 +356,7 @@ window.SHOP={ITEMS,own:()=>d.own,look:()=>{const o=k=>d.eq[k]||'';return{av:o('a
 })();
 </script>
 <style>.backs{display:flex;justify-content:center;gap:1px}.backs i{width:11px;height:16px;border:1px solid #fff;border-radius:2px}
-.thr{position:fixed;z-index:9;pointer-events:none;font-size:38px;transform:translate(-50%,-50%);transition:left .7s,top .7s,transform .7s}.pop{position:fixed;z-index:6;pointer-events:none;font-size:52px;transform:translate(-50%,-50%);animation:pop 1.8s forwards}@keyframes pop{0%{scale:.2}25%{scale:1.4}80%{scale:1;opacity:1}100%{opacity:0}}</style>
+.thr{position:fixed;z-index:9;pointer-events:none;font-size:38px;transform:translate(-50%,-50%);transition:left .7s,top .7s,transform .7s}.pop{position:fixed;z-index:6;pointer-events:none;font-size:84px;transform:translate(-50%,-50%);animation:pop 1.8s forwards}@keyframes pop{0%{scale:.2}25%{scale:1.4}80%{scale:1;opacity:1}100%{opacity:0}}</style>
 <script>
 (()=>{const it=id=>SHOP.ITEMS.find(x=>x[0]===id),lastT=[],lastF=[];
 const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/3]};
@@ -366,7 +366,7 @@ const seats=[...document.querySelectorAll('#seats .seat')];
 P.forEach((p,i)=>{const d=seats[i];if(!d||p.open)return;const L=p.look||{},gray=k=>(L.bw||'').split(',').includes(k),av=d.querySelector('.av'),a=it(L.av);
 if(av&&a){if(L.av==='ph'&&L.photo){av.textContent='';const im=new Image();im.src=L.photo;im.style.cssText='width:100%;height:100%;border-radius:7px';av.append(im)}else av.textContent=a[3];if(gray('av'))av.style.filter='grayscale(1)'}
 if(i!==ME){const b=it(L.back),row=document.createElement('div');row.className='backs';for(let k=0;k<4;k++){const c=document.createElement('i');c.style.background=b?b[3]:'#c51f3a';if(gray('back'))c.style.filter='grayscale(1)';row.append(c)}d.append(row)}
-const x=it(L.fx),key=p.fl&&/^[+-]/.test(p.fl)?p.fl:'';if(x&&key&&key!==lastF[i])put('pop',x[3].split('|')[key[0]==='+'?0:1],mid(d),gray('fx'));lastF[i]=key;
+const x=it(L.fx),key=p.fl&&/^[+-]/.test(p.fl)?p.fl:'';if(key&&key!==lastF[i])put('pop',(x?x[3]:'🎉|😭').split('|')[key[0]==='+'?0:1],mid(d),x&&gray('fx'));lastF[i]=key;
 const t=p.thr;if(t&&t.id!==lastT[i]){lastT[i]=t.id;const to=seats[t.to];if(to){const e=put('thr',t.e,mid(d),t.bw),end=mid(to);e.getBoundingClientRect();e.style.left=end[0]+'px';e.style.top=end[1]+'px';e.style.transform='translate(-50%,-50%) rotate(360deg)';
 setTimeout(()=>{e.style.transform='translate(-50%,-50%) scale(2)';if(t.e==='🥚')e.textContent='🍳';if(t.e==='💣')e.textContent='💥'},750);setTimeout(()=>e.remove(),2000)}}});};
 new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>{if(!P||!n.classList||!n.classList.contains('boom'))return;const p=P.find(p=>n.textContent.includes(p.n)),x=p&&p.look&&it(p.look.fx);if(x)n.querySelector('b').textContent=x[3].split('|')[n.classList.contains('l')?1:0]}))).observe(document.body,{childList:true});
@@ -387,5 +387,11 @@ if(k[2]){c.style.color=c.classList.contains('r')?k[3]:k[2];c.style.textShadow=k[
 if(m){c.dataset.art=1;c.style.padding='3px 0';c.innerHTML=`<small style="display:block;font-size:.65em;text-align:left;padding-left:4px;line-height:1.1">${m[1]}</small><span style="display:block;font-size:1.7em;line-height:1.1">${m[2]}</span>`}}})};
 const s0=show;show=function(){s0();if(!P)return;paint(document.querySelectorAll('#flip .c'),P[turn]);paint(document.querySelectorAll('#myhand .c'),P[ME]);
 document.querySelectorAll('#seats .seat').forEach((d,i)=>paint(d.querySelectorAll('.mini .c'),P[i]))};})();
+</script>
+<style>.say{position:absolute;bottom:calc(100% - 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:130px;background:#fff;color:#222;border-radius:12px;padding:3px 9px;font-size:14px;text-shadow:none;z-index:5;overflow-wrap:anywhere}.say::after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}</style>
+<script>
+(()=>{const seen=[];const s0=show;show=function(){s0();if(!P)return;document.querySelectorAll('#seats .seat').forEach((d,i)=>{const m=P[i].say;if(!m)return;
+if(!seen[i]||seen[i].id!==m.id){seen[i]={id:m.id,until:Date.now()+4500};$('chat').hidden=$('chat').hidden||i===ME;setTimeout(()=>{if(!$('game').hidden)show()},4600)}
+if(Date.now()<seen[i].until){const b=document.createElement('div');b.className='say';b.textContent=m.t;d.append(b)}})};})();
 </script>
 </body></html>
