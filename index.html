@@ -56,7 +56,7 @@ body{background:radial-gradient(#55635a,#222b27) fixed}main{max-width:1000px}
 </style></head><body><main>
 <section id="lobby"><h1>ไพ่เหมา</h1><p>หมุนจอเป็นแนวนอนเพื่อเห็นโต๊ะเต็มตา</p>
 <p><label>ห้อง <select id="lv"></select></label></p><p><label>จำนวนคน <select id="np"></select></label></p>
-<p><input id="nm" maxlength="12" placeholder="ชื่อของคุณ"></p><p><label><input type="checkbox" id="wait"> เว้นที่ว่างรอเพื่อน (ไม่ใช้บอท)</label></p><p>เงินของคุณ <b id="wal"></b> <button class="b" id="top-up">เติมเงิน (สมมติ)</button></p><button class="b" id="go">สร้างห้อง</button><button class="b" id="join">เข้าห้องเพื่อน</button><button class="b hb">📖 คู่มือ</button><button class="b" id="inv">🔗 ชวนเพื่อน</button><p id="net" role="status"></p><div id="life"></div></section>
+<p><input id="nm" maxlength="12" placeholder="ชื่อของคุณ"></p><p><label><input type="checkbox" id="wait"> เว้นที่ว่างรอเพื่อน (ไม่ใช้บอท)</label></p><p>เงินของคุณ <b id="wal"></b> <button class="b" id="top-up">เติมเงิน (สมมติ)</button></p><button class="b" id="sb">🛒 ร้านค้า</button><br><button class="b" id="go">สร้างห้อง</button><button class="b" id="join">เข้าห้องเพื่อน</button><button class="b hb">📖 คู่มือ</button><button class="b" id="inv">🔗 ชวนเพื่อน</button><p id="net" role="status"></p><div id="life"></div></section>
 <section id="game" hidden>
 <div id="table"><div id="felt"></div><div id="seats"></div>
 <div id="mid"><div id="cap"></div><div id="pot"></div><div id="flip"></div><div id="msg" role="status"></div></div></div>
@@ -82,7 +82,7 @@ const f=n=>n.toLocaleString()+' T';
 L.forEach((l,i)=>$('lv').add(new Option((i<8?'Level '+(i+1):'Unlimited')+`: ขั้นต่ำ ${l[0]} / กอง ${i<8?l[1].toLocaleString():'ไม่จำกัด'}`,i)));
 for(let n=2;n<=8;n++)$('np').add(new Option(n+' คน',n,n==4,n==4));
 var dealId=0,wallet=5000;try{const w=localStorage.maoWallet2;if(w!==undefined&&w!==null)wallet=+w||0}catch(e){}
-var G=false,ME=0,db=null,room=null,seen={},waitR=null,askR=null,st_t=0;
+var NM=[],off=0,G=false,ME=0,db=null,room=null,seen={},waitR=null,askR=null,st_t=0;
 const rid=()=>Math.random().toString(36).slice(2,10),cid=rid();
 let min,cap,P,pot,D,turn,card,busy,timer,clock,starter,left,king,wait;
 const trip=p=>p.h.filter(c=>p.h.filter(x=>x.r==c.r).length>=3).slice(0,3);
@@ -142,8 +142,8 @@ function bot(){const p=P[turn];
 if(p.open){pass();return}
 if(trip(p).length){play(pot,true);return}
 const odds=[0,1,2,3].reduce((t,s)=>{const c=p.h.filter(x=>x.s==s);return t+(c.length?Math.max(...c.map(x=>x.r))-1-c.length:0)},0)/48;
-const dl=odds<.25?500+Math.random()*800:1500+odds*2000+Math.random()*1500;timer=setTimeout(()=>{if(odds<.25){p.st.skip++;log(p.n+' ข้าม');say(p.n+' ขอข้าม');timer=setTimeout(pass,900);return}
-play(Math.min(p.m,pot,odds>.7?pot:Math.max(min,odds>.5?min*3:min)))},dl)}
+const dl=odds<.25?500+Math.random()*800:1500+odds*2000+Math.random()*1500;timer=setTimeout(()=>{const r=Math.random,[sk,ma,mul]=[[.45,.85,2],[.08,.4,5],[.25,.7,3],[r()*.5,r(),1+(r()*8|0)]][(turn+off)%4];if(odds<sk){p.st.skip++;log(p.n+' ข้าม');say(p.n+' ขอข้าม');timer=setTimeout(pass,900);return}
+play(Math.min(p.m,pot,odds>ma?pot:Math.max(min,odds>(sk+ma)/2?min*mul:min)))},dl)}
 function play(bet,free){const i=turn,p=P[i],all=free||bet>=pot;busy=true;ring(false);card=D.pop();const full=!free&&p.m>=pot&&bet>=pot,hit=p.h.filter(beats(card)),won=hit.length>0;let n;
 if(!won&&trip(p).length)free=true;
 if(won){n=Math.min(bet,pot);p.m+=n;pot-=n;p.fl=(all?'+':'+')+n.toLocaleString();say(p.n+' ได้!')}
@@ -157,8 +157,8 @@ if(!i){st.bet++;if(all){st.all++;if(won)st.allwin++}if(!won&&!free)st.lose++;sav
 if(pot<cap)king=null;else if(!won&&n>0&&(king===null||full)){king=i;wait=0}
 show();
 timer=setTimeout(()=>{pot<=0?shuffle((i+1)%P.length,true):pass()},won&&all?3800:2600)}
-$('go').onclick=()=>{if(wallet<L[$('lv').value][0]){$('net').textContent='เงินไม่พอ กดเติมเงินก่อน';return}G=false;ME=0;room=rid();seen={};waitR=askR=null;[min,cap]=L[$('lv').value];
-P=Array.from({length:+$('np').value},(_,i)=>({n:i?'บอท '+i:clean($('nm').value)||'คุณ',m:i?5000:wallet,in:0,h:[],fl:'',open:i>0&&$('wait').checked,st:{bet:0,skip:0,all:0,allwin:0,lose:0}}));
+$('go').onclick=()=>{NM=['ต้น','แจง','บอย','มายด์','โจ','ฝน','กอล์ฟ','นุ่น','เต้','แพร'].sort(()=>Math.random()-.5);off=Math.random()*4|0;if(wallet<L[$('lv').value][0]){$('net').textContent='เงินไม่พอ กดเติมเงินก่อน';return}G=false;ME=0;room=rid();seen={};waitR=askR=null;[min,cap]=L[$('lv').value];
+P=Array.from({length:+$('np').value},(_,i)=>({n:i?NM[i-1]:clean($('nm').value)||'คุณ',m:i?5000:wallet,in:0,h:[],fl:'',open:i>0&&$('wait').checked,st:{bet:0,skip:0,all:0,allwin:0,lose:0}}));
 $('lobby').hidden=true;$('game').hidden=false;round=0;$('log').textContent='';turn=0;card=null;$('bet').value=min;ante();deal();busy=true;show();shuffle(0)};
 $('bet').oninput=bv;
 $('free').onclick=()=>{if(!busy&&trip(P[0]).length)play(pot,true)};
@@ -242,7 +242,7 @@ new MutationObserver(()=>{const l=g('log').lastElementChild;g('cb').textContent=
 const mark=()=>ids.forEach(id=>$(id).classList.toggle('pre',!!pre&&pre.id===id));
 show=function(){show0();const p=P&&P[ME];if(!p)return;const hand=JSON.stringify(p.h);if(pre&&pre.hand!==hand)pre=null;
 if(!(turn===ME&&!busy))ids.forEach(id=>$(id).disabled=false);
-else if(pre){const a=pre;pre=null;setTimeout(()=>{if(turn!==ME||busy||$('game').hidden)return;if(a.id==='all'&&pot>a.pot){say('กองเพิ่มขึ้น ยกเลิกเหมาล่วงหน้า');return}if(a.id==='ok'){$('bet').value=a.bet;bv()}$(a.id).onclick()},600)}
+else if(pre){const a=pre;pre=null;setTimeout(()=>{if(turn!==ME||busy||$('game').hidden)return;if(a.id==='all'&&P[ME].m<pot){say('เงินไม่พอเหมากองนี้ เลือกใหม่');return}if(a.id==='ok'){$('bet').value=a.bet;bv()}$(a.id).onclick()},600)}
 mark()};
 ids.forEach(id=>{const act=$(id).onclick;$(id).onclick=()=>{if(turn===ME&&!busy){pre=null;mark();return act()}
 pre=pre&&pre.id===id?null:{id,pot,bet:$('bet').value,hand:JSON.stringify(P[ME].h)};mark()}});})();
@@ -253,7 +253,7 @@ const o=$('seats').onclick,close=()=>$('prof').hidden=true;
 const btn=(t,fn)=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=()=>{fn();close();show()};$('prof').append(b)};
 $('seats').onclick=e=>{const d=e.target.closest('.seat');if(!d)return;const i=+d.dataset.i,p=P[i];
 if(p.open){$('prof').innerHTML='<h2>ชวนเพื่อน</h2><p>1. กลับหน้าแรก กด “ชวนเพื่อน” เพื่อส่งลิงก์ (ออกแล้วต้องสร้างห้องใหม่)<br>2. เพื่อนเปิดลิงก์ ใส่ชื่อ แล้วกด “เข้าห้องเพื่อน”</p>';
-if(!G)btn('ให้บอทนั่ง',()=>{Object.assign(p,{open:false,cid:null,n:'บอท '+i,m:5000});if(idle){idle=false;shuffle(0,true)}});
+if(!G)btn('ให้บอทนั่ง',()=>{Object.assign(p,{open:false,cid:null,n:NM[i-1],m:5000});if(idle){idle=false;shuffle(0,true)}});
 btn('ปิด',()=>{});$('prof').hidden=false;return}
 o(e);if(!G&&i)btn(p.cid?'เอาออก เปิดที่ว่าง':'เปิดที่ว่างให้เพื่อน',()=>{if(p.cid)delete seen[p.cid];Object.assign(p,{open:true,cid:null,in:0});if(king===i)king=null;if(turn===i&&waitR===i){clearTimeout(timer);waitR=null;pass()}})}})();
 </script>
@@ -285,7 +285,7 @@ e.onpointerup=ev=>{if(!drag)return;const m=drag.moved;drag=null;if(m){const othe
 e.onpointercancel=e.onlostpointercapture=()=>{if(!drag)return;drag=null;e.style.transform='';sig='';show()};box.append(e)});
 if(up.size<order.length){const b=document.createElement('button');b.className='b';b.textContent='เปิดหมด';b.onclick=()=>{order.forEach(x=>up.add(x));show()};box.append(b)}}
 const s0=show;show=function(){s0();if(!P||!P[ME])return;hand();
-wallet=P[ME].m;save();
+if(!$('game').hidden){wallet=P[ME].m;save()}
 const seats=[...document.querySelectorAll('#seats .seat')],pot_=$('pot');
 const opened=up.size>=order.length,shield=opened&&trip(P[ME]).length;$('free').hidden=$('free').hidden||!opened;
 if(shield&&seats[ME])seats[ME].insertAdjacentHTML('beforeend','<span style="position:absolute;left:2px;top:14px;font-size:24px">🛡️</span>');
@@ -298,6 +298,56 @@ if(busy&&card){d.querySelectorAll('.tm,.sec').forEach(e=>e.remove());return}
 if(k.split('|').slice(0,2).join()!==tk){tk=k.split('|').slice(0,2).join();t0=Date.now()}
 const left=turn===ME&&!busy?+$('sec').textContent||0:Math.max(0,20-(Date.now()-t0)/1000);let r=d.querySelector('.tm');if(!r){d.insertAdjacentHTML('beforeend','<span class="tm"></span><span class="sec"></span>');r=d.querySelector('.tm')}
 r.style.background=`conic-gradient(${left>7?'#6dff8c':'#ff5a4d'} ${left*18}deg,#0008 0)`;d.querySelector('.sec').textContent=Math.ceil(left)},200);
+})();
+</script>
+<style>
+#shop{position:fixed;inset:3%;max-width:520px;margin:auto;overflow:auto;z-index:8;background:#fdf6e3;color:#3a2410;border:6px solid #9a5b32;border-radius:16px;padding:8px}#shop[hidden]{display:none}
+#shop .it{border-bottom:1px solid #0002;padding:6px}#shop .pv{display:inline-grid;place-content:center;width:44px;height:52px;border-radius:8px;font-size:28px;vertical-align:middle;color:#fff}
+.bw{filter:grayscale(1)}#myhand .c.down,.pile,.fly{background:var(--back,#c51f3a)!important}
+</style><div id="shop" hidden></div>
+<script>
+(()=>{const ITEMS=[
+['b1','ลายไพ่ มังกรทอง','back','linear-gradient(135deg,#b8860b,#ffe27a,#b8860b)',800000,35],
+['b2','ลายไพ่ กาแล็กซี','back','linear-gradient(135deg,#1b1464,#8e44ad,#0ff)',800000,35],
+['t1','โต๊ะ ทะเลลึก','table','radial-gradient(#1e6fd9,#07204a)',1200000,59],
+['t2','โต๊ะ ซากุระ','table','radial-gradient(#ff9ec4,#8a2f5c)',1200000,59],
+['f1','แอคชั่น พลุไฟ','fx','🎆|🌧️',500000,29],
+['f2','แอคชั่น ราชา','fx','👑|👻',500000,29],
+['a1','ตัวละคร มังกร','av','🐲',300000,19],
+['a2','ตัวละคร ยูนิคอร์น','av','🦄',300000,19],
+['ph','ใส่รูปของตัวเอง','av','📷',500000,29]];
+let d={m:0,own:{},eq:{},photo:'',name:''};try{Object.assign(d,JSON.parse(localStorage.maoShop||'{}'))}catch(e){}
+const save=()=>{try{localStorage.maoShop=JSON.stringify(d);localStorage.maoWallet2=wallet}catch(e){$('net').textContent='บันทึกไม่ได้'}$('wal').textContent=f(wallet)};
+const item=k=>ITEMS.find(x=>x[0]===d.eq[k]);
+function apply(){const b=item('back'),t=item('table');document.documentElement.style.setProperty('--back',b?b[3]:'#c51f3a');
+for(const e of [$('myhand')])if(e)e.classList.toggle('bw',!!b&&d.own[b[0]]==='bw');
+$('felt').style.background=t?t[3]:'';$('felt').style.filter=t&&d.own[t[0]]==='bw'?'grayscale(1)':''}
+function draw(){const btn=(a,id,t,off)=>`<button class="b" data-a="${a}" data-id="${id}"${off?' disabled':''}>${t}</button>`;
+$('shop').innerHTML=`<h2>🛒 ร้านค้า</h2><p>${f(wallet)} | ${d.m} M coin</p>`+ITEMS.map(([id,n,k,v,t,m])=>{const o=d.own[id];
+return `<div class="it"><span class="pv${o==='bw'?' bw':''}" style="background:${k==='back'||k==='table'?v:'#5a2b1b'}">${k==='av'?v:k==='fx'?v.split('|')[0]:''}</span> <b>${n}</b><br>`+
+(o!=='color'?(o?'':btn('t',id,`ขาวดำ ${t.toLocaleString()} T`,wallet<t))+btn('m',id,`สี ${m} M`,d.m<m):'')+(o?btn('use',id,d.eq[k]===id?'ใช้อยู่ ✓':'ใช้'):'')+'</div>'}).join('')+
+(d.own.ph?'<p><input type="file" accept="image/*" id="pf"></p>':'')+
+`<h3>เติม M coin</h3><p><small>ตัวทดลอง ยังไม่ตัดเงินจริง</small></p>`+[[35,35],[99,110],[299,350],[999,1300]].map(([b,m])=>btn('top',m,`${b}฿ → ${m} M`)).join('')+
+`<h3>แลกเป็นเงินเกม</h3>`+[[35,800000],[110,2500000],[350,8000000],[1300,30000000]].map(([m,t])=>btn('ex',m+':'+t,`${m} M → ${t.toLocaleString()} T`,d.m<m)).join('')+
+`<h3>ปิดโฆษณา (ยังไม่เปิดขาย)</h3><p>1 วัน 10฿ · 7 วัน 29฿ · 30 วัน 79฿ · ถาวร 199฿<br>บัญชีใหม่ 1 วันแรกไม่มีโฆษณา</p><button class="b" data-a="x">ปิด</button>`;
+const pf=$('pf');if(pf)pf.onchange=()=>{const i=new Image(),u=URL.createObjectURL(pf.files[0]);i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=80;const n=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,80,80);d.photo=c.toDataURL('image/jpeg',.8);d.eq.av='ph';URL.revokeObjectURL(u);save();draw()};i.src=u}}
+$('shop').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{a,id}=b.dataset,x=ITEMS.find(y=>y[0]===id);
+if(a==='x'){$('shop').hidden=true;return}
+if(a==='t'&&wallet>=x[4]){wallet-=x[4];d.own[id]='bw';d.eq[x[2]]=id}
+if(a==='m'&&d.m>=x[5]){d.m-=x[5];d.own[id]='color';d.eq[x[2]]=id}
+if(a==='use')d.eq[x[2]]=d.eq[x[2]]===id?'':id;
+if(a==='top')d.m+=+id;
+if(a==='ex'){const[m,t]=id.split(':').map(Number);if(d.m>=m){d.m-=m;wallet+=t}}
+save();apply();draw()};
+$('sb').onclick=()=>{$('shop').hidden=false;draw()};
+if(d.name)$('nm').value=d.name;
+for(const id of ['go','join']){const o=$(id).onclick;$(id).onclick=()=>{const n=clean($('nm').value);
+if(d.name&&n&&n!==d.name){if(wallet<5000){$('net').textContent='เปลี่ยนชื่อใช้ 5,000 T เงินไม่พอ';return}wallet-=5000}
+if(n)d.name=n;save();o()}}
+const s0=show;show=function(){s0();apply();const a=item('av'),e=document.querySelectorAll('#seats .seat .av')[ME];if(!a||!e)return;
+if(a[0]==='ph'&&d.photo.startsWith('data:image/')){e.textContent='';const i=new Image();i.src=d.photo;i.style.cssText='width:100%;height:100%;border-radius:7px';e.append(i)}else e.textContent=a[3];
+e.classList.toggle('bw',d.own[a[0]]==='bw')};
+new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>{const x=item('fx');if(x&&n.classList&&n.classList.contains('boom')&&P&&n.textContent.includes(P[ME].n)){n.querySelector('b').textContent=x[3].split('|')[n.classList.contains('l')?1:0];if(d.own[x[0]]==='bw')n.style.filter='grayscale(1)'}}))).observe(document.body,{childList:true});
 })();
 </script>
 </body></html>
