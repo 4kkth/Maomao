@@ -179,13 +179,16 @@ $('prof').hidden=false;$('px').onclick=()=>$('prof').hidden=true};
 $('back').onclick=()=>{clearTimeout(timer);clearInterval(clock);$('big').style.display='none';$('chat').hidden=$('prof').hidden=true;$('game').hidden=true;$('lobby').hidden=false};
 stats();
 for(const b of document.querySelectorAll('.hb'))b.onclick=()=>$('help').hidden=false;$('hx').onclick=()=>$('help').hidden=true;
+const PHOTO=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{1,20000}$/;
+const vl=l=>l?{av:clean(l.av),back:clean(l.back),fx:clean(l.fx),bw:clean(l.bw),photo:PHOTO.test(l.photo)?l.photo:''}:null;
+function thr(from,to,e,bw){to=+to;const ok=SHOP.ITEMS.some(x=>x[2]==='th'&&x[3]===e);if(!ok||!P[to]||to===from)return;P[from].thr={to,e,bw:!!bw,id:Date.now()+'-'+Math.random().toString(36).slice(2,6)};show()}
 const clean=t=>String(t||'').replace(/[<>&"'`]/g,'').trim().slice(0,120);
 for(const id of ['ok','all','skip','free']){const o=$(id).onclick;$(id).onclick=()=>{if(!G)return o();tx({t:id=='ok'?'bet':id,bet:+$('bet').value});busy=true;ring(false);show()}}
 const back=$('back').onclick;$('back').onclick=()=>{back();G=false;room=null};
 function sync(){if(!db||G||!room||st_t)return;st_t=setTimeout(()=>{st_t=0;if(G||!room)return;
 const j=JSON.stringify({room,dealId,P,pot,cap:isFinite(cap)?cap:0,min,turn,card,busy,king,starter,askR,msg:$('msg').textContent,log:[...($('log').children||[])].slice(-40).map(e=>[e.textContent,e.className])},(k,x)=>k=='et'?undefined:x);
 db.doc('game/state').set({j}).catch(()=>$('msg').textContent='ส่งข้อมูลไม่ได้ ตรวจกฎของฐานข้อมูล')},400)}
-function seat(){for(const[c,n]of Object.entries(seen)){if(P.some(p=>p.cid===c))continue;let i=P.findIndex(p=>p.open);if(i<0)i=P.findIndex((p,k)=>k&&!p.cid);if(i<0)return;Object.assign(P[i],{open:false,m:n.w||0,cid:c,n:n.name||'เพื่อน',st:{bet:0,skip:0,all:0,allwin:0,lose:0}})}}
+function seat(){for(const[c,n]of Object.entries(seen)){if(P.some(p=>p.cid===c))continue;let i=P.findIndex(p=>p.open);if(i<0)i=P.findIndex((p,k)=>k&&!p.cid);if(i<0)return;Object.assign(P[i],{open:false,m:n.w||0,look:n.look||null,cid:c,n:n.name||'เพื่อน',st:{bet:0,skip:0,all:0,allwin:0,lose:0}})}}
 function remote(a){const p=P[turn];
 if(a.t=='split'||a.t=='go'){if(askR!==turn)return;clearTimeout(timer);askR=null;a.t=='split'?split():act();return}
 if(waitR!==turn||busy)return;
@@ -197,14 +200,15 @@ else if(a.t=='all')play(pot);
 else play(Math.max(1,Math.min(Math.floor(+a.bet)||min,pot,p.m)))}
 const seqs={};
 function onActs(q){if(G||!room)return;q.docs.forEach(d=>{const a=d.data(),c=d.id;if(!a||a.room!==room||seqs[c]===a.seq)return;seqs[c]=a.seq;
-if(a.t=='join'){seen[c]={name:clean(a.name),w:Math.max(0,+a.w||0)};const old=P.find(x=>x.cid===c);if(old)old.m=seen[c].w;$('msg').textContent=seen[c].name+' เข้าห้องแล้ว';if(P.some(p=>p.open)){seat();if(idle){idle=false;shuffle(0,true)}else show()}return}
+if(a.t=='join'){seen[c]={name:clean(a.name),w:Math.max(0,+a.w||0),look:vl(a.look)};const old=P.find(x=>x.cid===c);if(old){old.m=seen[c].w;old.look=seen[c].look}$('msg').textContent=seen[c].name+' เข้าห้องแล้ว';if(P.some(p=>p.open)){seat();if(idle){idle=false;shuffle(0,true)}else show()}return}
 const i=P.findIndex(p=>p.cid===c);if(i<0)return;
 if(a.t=='chat')log(P[i].n+': '+clean(a.text),'');
+else if(a.t=='throw')thr(i,a.to,a.e,a.bw);
 else if(a.t=='emo')react(i,clean(a.m).slice(0,4));
 else if(i===turn)remote(a)})}
 let last='',queue=Promise.resolve(),seq=0;
-function tx(a){const d={...a,room,seq:Date.now()+'-'+(++seq),name:clean($('nm').value),w:wallet};queue=queue.then(()=>db.doc('act/'+cid).set(d)).catch(()=>{$('net').textContent=$('msg').textContent='ส่งไม่ได้ ตรวจกฎของฐานข้อมูล'})}
-function onState(d){if(!G||!d.exists)return;let v;try{v=JSON.parse(d.data().j,(k,x)=>typeof x=='string'?clean(x):x)}catch(e){return}
+function tx(a){const d={...a,room,seq:Date.now()+'-'+(++seq),name:clean($('nm').value),w:wallet,look:window.SHOP?SHOP.look():null};queue=queue.then(()=>db.doc('act/'+cid).set(d)).catch(()=>{$('net').textContent=$('msg').textContent='ส่งไม่ได้ ตรวจกฎของฐานข้อมูล'})}
+function onState(d){if(!G||!d.exists)return;let v;try{v=JSON.parse(d.data().j,(k,x)=>typeof x=='string'?(PHOTO.test(x)?x:clean(x)):x)}catch(e){return}
 if(v.room!==room){room=v.room;tx({t:'join'})}
 const i=v.P.findIndex(p=>p.cid===cid);
 if(i<0){$('net').textContent='พบห้องแล้ว รอเจ้าของห้องแจกรอบใหม่';return}
@@ -315,7 +319,8 @@ r.style.background=`conic-gradient(${left>7?'#6dff8c':'#ff5a4d'} ${left*18}deg,#
 ['f2','แอคชั่น ราชา','fx','👑|👻',500000,29],
 ['a1','ตัวละคร มังกร','av','🐲',300000,19],
 ['a2','ตัวละคร ยูนิคอร์น','av','🦄',300000,19],
-['ph','ใส่รูปของตัวเอง','av','📷',500000,29]];
+['ph','ใส่รูปของตัวเอง','av','📷',500000,29],
+['h1','ของโยน ช่อดอกไม้','th','💐',50000,3],['h2','ของโยน ไข่','th','🥚',50000,3],['h3','ของโยน หัวใจ','th','❤️',100000,5],['h4','ของโยน มะเขือเทศ','th','🍅',50000,3],['h5','ของโยน ระเบิด','th','💣',200000,9]];
 let d={m:0,own:{},eq:{},photo:'',name:''};try{Object.assign(d,JSON.parse(localStorage.maoShop||'{}'))}catch(e){}
 const save=()=>{try{localStorage.maoShop=JSON.stringify(d);localStorage.maoWallet2=wallet}catch(e){$('net').textContent='บันทึกไม่ได้'}$('wal').textContent=f(wallet)};
 const item=k=>ITEMS.find(x=>x[0]===d.eq[k]);
@@ -324,8 +329,8 @@ for(const e of [$('myhand')])if(e)e.classList.toggle('bw',!!b&&d.own[b[0]]==='bw
 $('felt').style.background=t?t[3]:'';$('felt').style.filter=t&&d.own[t[0]]==='bw'?'grayscale(1)':''}
 function draw(){const btn=(a,id,t,off)=>`<button class="b" data-a="${a}" data-id="${id}"${off?' disabled':''}>${t}</button>`;
 $('shop').innerHTML=`<h2>🛒 ร้านค้า</h2><p>${f(wallet)} | ${d.m} M coin</p>`+ITEMS.map(([id,n,k,v,t,m])=>{const o=d.own[id];
-return `<div class="it"><span class="pv${o==='bw'?' bw':''}" style="background:${k==='back'||k==='table'?v:'#5a2b1b'}">${k==='av'?v:k==='fx'?v.split('|')[0]:''}</span> <b>${n}</b><br>`+
-(o!=='color'?(o?'':btn('t',id,`ขาวดำ ${t.toLocaleString()} T`,wallet<t))+btn('m',id,`สี ${m} M`,d.m<m):'')+(o?btn('use',id,d.eq[k]===id?'ใช้อยู่ ✓':'ใช้'):'')+'</div>'}).join('')+
+return `<div class="it"><span class="pv${o==='bw'?' bw':''}" style="background:${k==='back'||k==='table'?v:'#5a2b1b'}">${k==='av'||k==='th'?v:k==='fx'?v.split('|')[0]:''}</span> <b>${n}</b><br>`+
+(o!=='color'?(o?'':btn('t',id,`ขาวดำ ${t.toLocaleString()} T`,wallet<t))+btn('m',id,`สี ${m} M`,d.m<m):'')+(o&&k==='th'?'มีแล้ว ✓ แตะรูปคนในโต๊ะเพื่อโยน':o?btn('use',id,d.eq[k]===id?'ใช้อยู่ ✓':'ใช้'):'')+'</div>'}).join('')+
 (d.own.ph?'<p><input type="file" accept="image/*" id="pf"></p>':'')+
 `<h3>เติม M coin</h3><p><small>ตัวทดลอง ยังไม่ตัดเงินจริง</small></p>`+[[35,35],[99,110],[299,350],[999,1300]].map(([b,m])=>btn('top',m,`${b}฿ → ${m} M`)).join('')+
 `<h3>แลกเป็นเงินเกม</h3>`+[[35,800000],[110,2500000],[350,8000000],[1300,30000000]].map(([m,t])=>btn('ex',m+':'+t,`${m} M → ${t.toLocaleString()} T`,d.m<m)).join('')+
@@ -333,8 +338,8 @@ return `<div class="it"><span class="pv${o==='bw'?' bw':''}" style="background:$
 const pf=$('pf');if(pf)pf.onchange=()=>{const i=new Image(),u=URL.createObjectURL(pf.files[0]);i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=80;const n=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,80,80);d.photo=c.toDataURL('image/jpeg',.8);d.eq.av='ph';URL.revokeObjectURL(u);save();draw()};i.src=u}}
 $('shop').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{a,id}=b.dataset,x=ITEMS.find(y=>y[0]===id);
 if(a==='x'){$('shop').hidden=true;return}
-if(a==='t'&&wallet>=x[4]){wallet-=x[4];d.own[id]='bw';d.eq[x[2]]=id}
-if(a==='m'&&d.m>=x[5]){d.m-=x[5];d.own[id]='color';d.eq[x[2]]=id}
+if(a==='t'&&wallet>=x[4]){wallet-=x[4];d.own[id]='bw';if(x[2]!=='th')d.eq[x[2]]=id}
+if(a==='m'&&d.m>=x[5]){d.m-=x[5];d.own[id]='color';if(x[2]!=='th')d.eq[x[2]]=id}
 if(a==='use')d.eq[x[2]]=d.eq[x[2]]===id?'':id;
 if(a==='top')d.m+=+id;
 if(a==='ex'){const[m,t]=id.split(':').map(Number);if(d.m>=m){d.m-=m;wallet+=t}}
@@ -344,10 +349,29 @@ if(d.name)$('nm').value=d.name;
 for(const id of ['go','join']){const o=$(id).onclick;$(id).onclick=()=>{const n=clean($('nm').value);
 if(d.name&&n&&n!==d.name){if(wallet<5000){$('net').textContent='เปลี่ยนชื่อใช้ 5,000 T เงินไม่พอ';return}wallet-=5000}
 if(n)d.name=n;save();o()}}
-const s0=show;show=function(){s0();apply();const a=item('av'),e=document.querySelectorAll('#seats .seat .av')[ME];if(!a||!e)return;
-if(a[0]==='ph'&&d.photo.startsWith('data:image/')){e.textContent='';const i=new Image();i.src=d.photo;i.style.cssText='width:100%;height:100%;border-radius:7px';e.append(i)}else e.textContent=a[3];
-e.classList.toggle('bw',d.own[a[0]]==='bw')};
-new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>{const x=item('fx');if(x&&n.classList&&n.classList.contains('boom')&&P&&n.textContent.includes(P[ME].n)){n.querySelector('b').textContent=x[3].split('|')[n.classList.contains('l')?1:0];if(d.own[x[0]]==='bw')n.style.filter='grayscale(1)'}}))).observe(document.body,{childList:true});
+const s0=show;show=function(){s0();apply()};
+window.SHOP={ITEMS,own:()=>d.own,look:()=>{const o=k=>d.eq[k]||'';return{av:o('av'),back:o('back'),fx:o('fx'),bw:['av','back','fx'].filter(k=>d.own[d.eq[k]]==='bw').join(),photo:d.eq.av==='ph'?d.photo:''}}};
+})();
+</script>
+<style>.backs{display:flex;justify-content:center;gap:1px}.backs i{width:11px;height:16px;border:1px solid #fff;border-radius:2px}
+.thr{position:fixed;z-index:9;pointer-events:none;font-size:38px;transform:translate(-50%,-50%);transition:left .7s,top .7s,transform .7s}.pop{position:fixed;z-index:6;pointer-events:none;font-size:52px;transform:translate(-50%,-50%);animation:pop 1.8s forwards}@keyframes pop{0%{scale:.2}25%{scale:1.4}80%{scale:1;opacity:1}100%{opacity:0}}</style>
+<script>
+(()=>{const it=id=>SHOP.ITEMS.find(x=>x[0]===id),lastT=[],lastF=[];
+const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/3]};
+function put(cls,txt,at,gray){const e=document.createElement('div');e.className=cls;e.textContent=txt;e.style.left=at[0]+'px';e.style.top=at[1]+'px';if(gray)e.style.filter='grayscale(1)';document.body.append(e);return e}
+const s0=show;show=function(){if(!P)return s0();if(!G&&P[0])P[0].look=SHOP.look();s0();
+const seats=[...document.querySelectorAll('#seats .seat')];
+P.forEach((p,i)=>{const d=seats[i];if(!d||p.open)return;const L=p.look||{},gray=k=>(L.bw||'').split(',').includes(k),av=d.querySelector('.av'),a=it(L.av);
+if(av&&a){if(L.av==='ph'&&L.photo){av.textContent='';const im=new Image();im.src=L.photo;im.style.cssText='width:100%;height:100%;border-radius:7px';av.append(im)}else av.textContent=a[3];if(gray('av'))av.style.filter='grayscale(1)'}
+if(i!==ME){const b=it(L.back),row=document.createElement('div');row.className='backs';for(let k=0;k<4;k++){const c=document.createElement('i');c.style.background=b?b[3]:'#c51f3a';if(gray('back'))c.style.filter='grayscale(1)';row.append(c)}d.append(row)}
+const x=it(L.fx),key=p.fl&&/^[+-]/.test(p.fl)?p.fl:'';if(x&&key&&key!==lastF[i])put('pop',x[3].split('|')[key[0]==='+'?0:1],mid(d),gray('fx'));lastF[i]=key;
+const t=p.thr;if(t&&t.id!==lastT[i]){lastT[i]=t.id;const to=seats[t.to];if(to){const e=put('thr',t.e,mid(d),t.bw),end=mid(to);e.getBoundingClientRect();e.style.left=end[0]+'px';e.style.top=end[1]+'px';e.style.transform='translate(-50%,-50%) rotate(360deg)';
+setTimeout(()=>{e.style.transform='translate(-50%,-50%) scale(2)';if(t.e==='🥚')e.textContent='🍳';if(t.e==='💣')e.textContent='💥'},750);setTimeout(()=>e.remove(),2000)}}});};
+new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>{if(!P||!n.classList||!n.classList.contains('boom'))return;const p=P.find(p=>n.textContent.includes(p.n)),x=p&&p.look&&it(p.look.fx);if(x)n.querySelector('b').textContent=x[3].split('|')[n.classList.contains('l')?1:0]}))).observe(document.body,{childList:true});
+const o=$('seats').onclick;$('seats').onclick=e=>{const d=e.target.closest('.seat');if(!d)return;const to=+d.dataset.i;o(e);if(to===ME||P[to].open)return;
+const row=document.createElement('p'),own=SHOP.own(),mine=SHOP.ITEMS.filter(x=>x[2]==='th'&&own[x[0]]);
+if(!mine.length)row.textContent='ซื้อของโยนได้ในร้านค้าหน้าแรก';
+mine.forEach(x=>{const b=document.createElement('button');b.className='b';b.textContent=x[3];const bw=own[x[0]]==='bw';if(bw)b.style.filter='grayscale(1)';b.onclick=()=>{$('prof').hidden=true;if(G)tx({t:'throw',to,e:x[3],bw});else thr(0,to,x[3],bw)};row.append(b)});$('prof').append(row)};
 })();
 </script>
 </body></html>
