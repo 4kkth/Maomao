@@ -319,6 +319,8 @@ r.style.background=`conic-gradient(${left>7?'#6dff8c':'#ff5a4d'} ${left*18}deg,#
 ['f2','แอคชั่น ราชา','fx','👑|👻',500000,29],
 ['a1','ตัวละคร มังกร','av','🐲',300000,19],
 ['a2','ตัวละคร ยูนิคอร์น','av','🦄',300000,19],
+['b3','ลายไพ่ เปลวหมึก','back','repeating-conic-gradient(from 20deg at 30% 65%,#14183a 0 17deg,#f3e8d0 17deg 33deg,#5f73c4 33deg 45deg)',1500000,49],
+['b4','ลายไพ่ ป่าราตรี','back','repeating-linear-gradient(60deg,#0a0f0b 0 7px,#2e9b57 7px 9px,#0a0f0b 9px 14px,#c9a45c 14px 15px)',1500000,49],
 ['ph','ใส่รูปของตัวเอง','av','📷',500000,29],
 ['h1','ของโยน ช่อดอกไม้','th','💐',50000,3],['h2','ของโยน ไข่','th','🥚',50000,3],['h3','ของโยน หัวใจ','th','❤️',100000,5],['h4','ของโยน มะเขือเทศ','th','🍅',50000,3],['h5','ของโยน ระเบิด','th','💣',200000,9]];
 let d={m:0,own:{},eq:{},photo:'',name:''};try{Object.assign(d,JSON.parse(localStorage.maoShop||'{}'))}catch(e){}
@@ -377,8 +379,12 @@ mine.forEach(x=>{const b=document.createElement('button');b.className='b';b.text
 })();
 </script>
 <script>
-(()=>{const F={b1:['linear-gradient(135deg,#ffd54a,#fffdf0 45%,#ffd54a)','#b8860b'],b2:['linear-gradient(135deg,#c9a7ff,#fff 45%,#8ff0ff)','#6a2c91']};
-const paint=(list,p)=>{const L=p&&p.look,k=L&&F[L.back];if(!k)return;const gray=(L.bw||'').split(',').includes('back');list.forEach(c=>{if(c.classList.contains('down')||c.textContent==='?')return;c.style.background=k[0];if(!c.classList.contains('win'))c.style.borderColor=k[1];c.style.filter=gray?'grayscale(1)':''})};
+(()=>{const F={b1:['linear-gradient(135deg,#ffd54a,#fffdf0 45%,#ffd54a)','#b8860b'],b2:['linear-gradient(135deg,#c9a7ff,#fff 45%,#8ff0ff)','#6a2c91'],
+b3:['radial-gradient(circle at 100% 100%,#5f73c4 0 18%,#14183a 19% 24%,transparent 25%),radial-gradient(circle at 0 0,#14183a 0 10%,#5f73c4 11% 15%,transparent 16%),#f6edd8','#14183a','#101330','#a3172f','0 0 2px #5f73c4,2px 2px 0 #5f73c455'],
+b4:['radial-gradient(circle,#16301f,#070a08)','#2e9b57','#f1dca0','#ff7a6b','0 0 6px #2e9b57']};
+const paint=(list,p)=>{const L=p&&p.look,k=L&&F[L.back];if(!k)return;const gray=(L.bw||'').split(',').includes('back');list.forEach(c=>{if(c.classList.contains('down')||c.textContent==='?')return;c.style.background=k[0];if(!c.classList.contains('win'))c.style.borderColor=k[1];c.style.filter=gray?'grayscale(1)':'';
+if(k[2]){c.style.color=c.classList.contains('r')?k[3]:k[2];c.style.textShadow=k[4];const m=!c.closest('.mini')&&!c.dataset.art&&c.textContent.match(/^(\w+)(.)/);
+if(m){c.dataset.art=1;c.style.padding='3px 0';c.innerHTML=`<small style="display:block;font-size:.65em;text-align:left;padding-left:4px;line-height:1.1">${m[1]}</small><span style="display:block;font-size:1.7em;line-height:1.1">${m[2]}</span>`}}})};
 const s0=show;show=function(){s0();if(!P)return;paint(document.querySelectorAll('#flip .c'),P[turn]);paint(document.querySelectorAll('#myhand .c'),P[ME]);
 document.querySelectorAll('#seats .seat').forEach((d,i)=>paint(d.querySelectorAll('.mini .c'),P[i]))};})();
 </script>
