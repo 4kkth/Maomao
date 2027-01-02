@@ -342,16 +342,17 @@ const item=k=>ITEMS.find(x=>x[0]===d.eq[k]);
 function apply(){const b=item('back'),t=item('table');document.documentElement.style.setProperty('--back',b?b[3]:'#c51f3a');
 for(const e of [$('myhand')])if(e)e.classList.toggle('bw',!!b&&d.own[b[0]]==='bw');
 $('felt').style.background=t?t[3]:'';$('felt').style.filter=t&&d.own[t[0]]==='bw'?'grayscale(1)':''}
+const GRP=[['back','🃏 สกินไพ่'],['table','🟢 สกินโต๊ะ'],['th','🎁 สิ่งของ'],['av','🧑 ตัวละคร'],['ph','📷 ใส่รูป'],['fx','✨ เอฟเฟกต์ได้เสีย']];
 function draw(){const btn=(a,id,t,off)=>`<button class="b" data-a="${a}" data-id="${id}"${off?' disabled':''}>${t}</button>`;
-$('shop').innerHTML=`<h2>🛒 ร้านค้า</h2><p>${f(wallet)} | ${d.m} M coin</p>`+ITEMS.map(([id,n,k,v,t,m])=>{const o=d.own[id];
+$('shop').innerHTML=`<h2>🛒 ร้านค้า</h2><p>${f(wallet)} | ${d.m} M coin</p>`+`<div class="tabs">${GRP.map(([g,t])=>btn('j','g-'+g,t)).join('')}</div>`+GRP.map(([g,t])=>`<h3 class="gh" id="g-${g}">${t}</h3>`+ITEMS.filter(x=>(x[0]==='ph'?'ph':x[2])===g).sort((a,b)=>a[5]-b[5]||a[4]-b[4]).map(([id,n,k,v,t,m])=>{const o=d.own[id];
 return `<div class="it"><span class="pv${o==='bw'?' bw':''}" style="background:${k==='back'||k==='table'?v:'#5a2b1b'}">${k==='av'||k==='th'?v:k==='fx'?v.split('|')[0]:''}</span> <b>${n}</b><br>`+
-(o!=='color'?(o?'':btn('t',id,`ขาวดำ ${t.toLocaleString()} T`,wallet<t))+btn('m',id,`สี ${m} M`,d.m<m):'')+(o&&k==='th'?'มีแล้ว ✓ แตะรูปคนในโต๊ะเพื่อโยน':o?btn('use',id,d.eq[k]===id?'ใช้อยู่ ✓':'ใช้'):'')+'</div>'}).join('')+
-(d.own.ph?'<p><input type="file" accept="image/*" id="pf"></p>':'')+
+(o!=='color'?(o?'':btn('t',id,`ขาวดำ ${t.toLocaleString()} T`,wallet<t))+btn('m',id,`สี ${m} M`,d.m<m):'')+(o&&k==='th'?'มีแล้ว ✓ แตะรูปคนในโต๊ะเพื่อโยน':o?btn('use',id,d.eq[k]===id?'ใช้อยู่ ✓':'ใช้'):'')+'</div>'}).join('')+(g==='ph'&&d.own.ph?'<p>เลือกรูป <input type="file" accept="image/*" id="pf"></p>':'')).join('')+
 `<h3>เติม M coin</h3><p><small>ตัวทดลอง ยังไม่ตัดเงินจริง</small></p>`+[[35,35],[99,110],[299,350],[999,1300]].map(([b,m])=>btn('top',m,`${b}฿ → ${m} M`)).join('')+
 `<h3>แลกเป็นเงินเกม</h3>`+[[35,800000],[110,2500000],[350,8000000],[1300,30000000]].map(([m,t])=>btn('ex',m+':'+t,`${m} M → ${t.toLocaleString()} T`,d.m<m)).join('')+
 `<h3>ปิดโฆษณา (ยังไม่เปิดขาย)</h3><p>1 วัน 10฿ · 7 วัน 29฿ · 30 วัน 79฿ · ถาวร 199฿<br>บัญชีใหม่ 1 วันแรกไม่มีโฆษณา</p><button class="b" data-a="x">ปิด</button>`;
 const pf=$('pf');if(pf)pf.onchange=()=>{const i=new Image(),u=URL.createObjectURL(pf.files[0]);i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=240;const n=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,240,240);d.photo=c.toDataURL('image/jpeg',.72);d.eq.av='ph';URL.revokeObjectURL(u);save();draw()};i.src=u}}
 $('shop').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{a,id}=b.dataset,x=ITEMS.find(y=>y[0]===id);
+if(a==='j'){$(id).scrollIntoView({block:'start'});return}
 if(a==='x'){$('shop').hidden=true;return}
 if(a==='t'&&wallet>=x[4]){wallet-=x[4];d.own[id]='bw';if(x[2]!=='th')d.eq[x[2]]=id}
 if(a==='m'&&d.m>=x[5]){d.m-=x[5];d.own[id]='color';if(x[2]!=='th')d.eq[x[2]]=id}
@@ -566,4 +567,5 @@ lobby()})();
 <script>
 document.addEventListener('click',e=>{const z=document.getElementById('zoom');if(z){z.remove();return}const t=e.target.closest('.duo .hero.tier');if(!t)return;const d=document.createElement('div');d.id='zoom';const i=new Image();i.src=t.querySelector('img').src;d.append(i);document.body.append(d)});
 </script>
+<style>#shop .tabs{position:sticky;top:-8px;background:#fdf6e3;z-index:1;padding:4px 0;border-bottom:2px solid #9a5b32}#shop .tabs .b{font-size:13px;padding:5px 9px;margin:2px}#shop .gh{background:#9a5b32;color:#fff;border-radius:8px;padding:6px;margin:14px 0 4px;scroll-margin-top:90px}</style>
 </body></html>
