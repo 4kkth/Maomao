@@ -444,14 +444,14 @@ let ready=false;const s0=show;show=function(){s0();if(!P||!ready)return;paint(do
 Promise.all(Object.entries(SHOP.ART).map(([k,v])=>new Promise(res=>{const i=new Image();i.onload=i.onerror=res;i.src=v;IMG[k]=i}))).then(()=>{ready=true;SHOP.ITEMS.forEach(x=>{if(SK[x[0]])x[3]=`url(${get(SK[x[0]],'')}) center/100% 100%`});if(P&&!$('game').hidden)show()});
 window.CARDS=get})();
 </script>
-<style>.hero{width:54px;height:66px;animation:hop .7s ease-in-out infinite alternate;pointer-events:none}.seat .hero{position:absolute;left:68px;top:-6px}@keyframes hop{to{transform:translateY(-4px) rotate(2deg)}}#me .hero{width:150px;height:180px}#me button,#logins button{margin:3px}#logins button{display:block;width:100%;color:#fff}</style>
+<style>.hero{width:54px;height:66px;animation:hop .7s ease-in-out infinite alternate;pointer-events:none}.seat .hero{position:absolute;left:68px;top:-6px}@keyframes hop{to{transform:translateY(-4px) rotate(2deg)}}#flip .c.skin{width:66px!important;height:99px!important;padding:0!important;flex:none;align-self:center}.seat .hero.sit{width:48px;height:64px;top:-14px;animation:none}.show .hero{width:120px;height:150px}#me .hero{width:150px;height:180px}#me button,#logins button{margin:3px}#logins button{display:block;width:100%;color:#fff}</style>
 <script>
 (()=>{
 /* ใส่ ID ของแอปตัวเองตรงนี้ แล้วปุ่มจะใช้งานได้ */
 const AUTH={line:'',facebook:'',discord:''};
 const lv=()=>Math.min(99,1+Math.floor((st.bet*3+st.skip)/10));
 let sex='m';try{sex=localStorage.maoSex||'m'}catch(e){}
-function hero(){const L=lv(),f=sex==='f',at=(n,s)=>L>=n?s:'',R=(x,y,w,h,c,r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`,C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,P=(d,c,w)=>`<path d="${d}" fill="${w?'none':c}"${w?` stroke="${c}" stroke-width="${w}"`:''}/>`;
+function hero(L=lv(),x=sex){const f=x==='f',at=(n,s)=>L>=n?s:'',R=(x,y,w,h,c,r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`,C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,P=(d,c,w)=>`<path d="${d}" fill="${w?'none':c}"${w?` stroke="${c}" stroke-width="${w}"`:''}/>`;
 const house=at(f?70:65,P('M2 30L17 16L32 30Z','#c0392b')+R(6,30,22,20,'#f5deb3')+R(13,38,8,12,'#7a4a24'));
 const car=at(f?85:80,R(36,60,23,11,'#e8334a',4)+P('M40 61l4-8h9l4 8Z','#9fd8ff')+C(41,72,4,'#111')+C(54,72,4,'#111'));
 const hair=f?(L>=30?P('M17 22Q16 6 31 7Q46 7 44 26L47 48L39 44L41 24L21 24L22 44L15 48Z','#b5562b'):P('M18 30Q15 8 30 8Q46 8 43 30L38 30L38 18L22 18L22 30Z','#222'))+at(20,P('M20 17Q27 3 43 19Q30 13 20 17Z','#d9763f'))
@@ -464,7 +464,13 @@ return `<svg class="hero" viewBox="0 0 60 80">${house}${f&&L>=30?hair:''}${body}
 const me=document.createElement('div');me.id='me';$('lobby').prepend(me);
 function card(){const L=lv();me.innerHTML=`${hero()}<p><b>${sex==='f'?'สาวสก๊อย':'เด็กแว๊น'} Lv.${L}/99</b></p><progress max="10" value="${L>=99?10:(st.bet*3+st.skip)%10}"></progress><br><button class="b" data-s="m">ชาย</button><button class="b" data-s="f">หญิง</button>`}
 me.onclick=e=>{const s=e.target.dataset.s;if(s){sex=s;try{localStorage.maoSex=s}catch(x){}card()}};card();
-const s0=show;show=function(){s0();const d=document.querySelector(`#seats .seat[data-i="${ME}"]`);if(d)d.insertAdjacentHTML('beforeend',hero())};
+const who=i=>{const p=P[i],t=i===ME?st:p.st;return[Math.min(99,1+Math.floor((t.bet*3+t.skip)/10)),i===ME?sex:(i%2?'f':'m')]};
+function sit(L,x){const f=x==='f',P2=(d,c,w)=>`<path d="${d}" fill="${w?'none':c}" stroke="${w?c:'none'}" stroke-width="${w||0}" stroke-linecap="round" stroke-linejoin="round"/>`,at=(n,v)=>L>=n?v:'',hc=L>=(f?20:10)?(f?'#b5562b':'#e6a817'):'#222';
+return P2('M9 34V74M9 58H32M30 58V74','#7a4a24',4)+(f&&L>=30?P2('M14 16Q16 4 28 7L22 20L23 42L12 40Z',hc):'')+P2('M19 35L18 53','' + (f?(L>=60?'#c2185b':'#f48fb1'):(L>=50?'#161616':'#e8e8e8')),13)+P2('M19 54H36V71','#2b4a7a',7)+P2('M35 73h8','#111',5)+`<circle cx="23" cy="18" r="11" fill="#f2c29b"/><circle cx="29" cy="16" r="1.6" fill="#222"/>`+P2('M33 18l3 3l-3 1','#d99a72',1.5)+P2('M27 24q3 2 6 0',f&&L>=10?'#e0002a':'#7a3b2e',f&&L>=10?2.5:1.3)+(f?P2('M12 22Q9 5 25 6Q36 7 35 15Q25 9 20 15L19 27L13 27Z',hc):P2(L>=10?'M12 18L10 6L17 10L21 2L26 9L35 6L32 13Q22 8 12 18Z':'M12 19Q10 6 24 7Q35 7 34 14Q22 9 12 19Z',hc))+P2('M20 38L28 48L40 42','#f2c29b',5)+(f?'':at(20,P2('M22 40l3 2l0 3l3 1','#1d6b5c',1.5)))+at(f?40:35,P2('M17 30q6 10 11 1','#ffd21f',2.2))+`<g fill="#fff" stroke="#c51f3a"><rect x="38" y="32" width="7" height="11" rx="1" transform="rotate(-14 41 42)"/><rect x="41" y="31" width="7" height="11" rx="1"/><rect x="44" y="32" width="7" height="11" rx="1" transform="rotate(14 47 42)"/></g>`+at(99,P2('M15 8l1-7l5 4l3-5l3 5l5-3l-1 7Z','#ffd21f'))}
+const s0=show;show=function(){s0();document.querySelectorAll('#seats .seat').forEach(d=>{const i=+d.dataset.i;if(!P[i]||P[i].open)return;const x=parseFloat(d.style.left),[L,g]=who(i),flip=x>=49;
+d.insertAdjacentHTML('beforeend',`<svg class="hero sit" viewBox="0 0 60 80" style="left:${x>51?-28:62}px"><g${flip?' transform="matrix(-1 0 0 1 60 0)"':''}>${sit(L,g)}</g></svg>`)})};
+let pick=ME;document.addEventListener('click',e=>{const d=e.target.closest('#seats .seat');if(d)pick=+d.dataset.i},true);
+new MutationObserver(()=>{const b=$('prof');if(b.hidden||!b.innerHTML||b.querySelector('.hero')||!P||!P[pick])return;const[L,g]=who(pick);b.insertAdjacentHTML('afterbegin',`<div class="show">${hero(L,g)}<p><b>${g==='f'?'สาวสก๊อย':'เด็กแว๊น'} Lv.${L}/99</b></p></div>`)}).observe($('prof'),{childList:true,subtree:true,attributes:true});
 const s1=stats;stats=function(){s1();card()};
 const box=document.createElement('div');box.id='logins';me.after(box);
 const msg=t=>$('net').textContent=t,named=n=>{$('nm').value=n;msg('เข้าสู่ระบบแล้ว: '+n)};
