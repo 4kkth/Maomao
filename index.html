@@ -449,7 +449,8 @@ window.CARDS=get})();
 (()=>{
 /* ใส่ ID ของแอปตัวเองตรงนี้ แล้วปุ่มจะใช้งานได้ */
 const AUTH={line:'',facebook:'',discord:''};
-const lv=()=>Math.min(99,1+Math.floor((st.bet*3+st.skip)/10));
+let gm=0;try{gm=+localStorage.maoGM||0}catch(e){}
+const lv=()=>gm||Math.min(99,1+Math.floor((st.bet*3+st.skip)/10));
 let sex='m';try{sex=localStorage.maoSex||'m'}catch(e){}
 function hero(L=lv(),x=sex){const f=x==='f',at=(n,s)=>L>=n?s:'',R=(x,y,w,h,c,r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`,C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,P=(d,c,w)=>`<path d="${d}" fill="${w?'none':c}"${w?` stroke="${c}" stroke-width="${w}"`:''}/>`;
 const house=at(f?70:65,P('M2 30L17 16L32 30Z','#c0392b')+R(6,30,22,20,'#f5deb3')+R(13,38,8,12,'#7a4a24'));
@@ -463,12 +464,23 @@ const bike=f?'':at(50,C(9,70,7,'#111')+C(9,70,3,'#d8a72c')+C(28,70,7,'#111')+C(2
 return `<svg class="hero" viewBox="0 0 60 80">${house}${f&&L>=30?hair:''}${body}${face}${f&&L>=30?P('M19 20Q24 8 36 11L42 20Q30 13 19 20Z','#b5562b'):hair}${extra}${car}${bike}</svg>`}
 const me=document.createElement('div');me.id='me';$('lobby').prepend(me);
 function card(){const L=lv();me.innerHTML=`${hero()}<p><b>${sex==='f'?'สาวสก๊อย':'เด็กแว๊น'} Lv.${L}/99</b></p><progress max="10" value="${L>=99?10:(st.bet*3+st.skip)%10}"></progress><br><button class="b" data-s="m">ชาย</button><button class="b" data-s="f">หญิง</button>`}
-me.onclick=e=>{const s=e.target.dataset.s;if(s){sex=s;try{localStorage.maoSex=s}catch(x){}card()}};card();
-const who=i=>{const p=P[i],t=i===ME?st:p.st;return[Math.min(99,1+Math.floor((t.bet*3+t.skip)/10)),i===ME?sex:(i%2?'f':'m')]};
+function panel(){let on=false;try{on=localStorage.maoGMon==='1'}catch(e){}if(!on||$('gmbox'))return;const d=document.createElement('div');d.id='gmbox';d.innerHTML=`<p><b>🛠️ GM เลือกเลเวล</b> <output>${lv()}</output></p><input type="range" min="1" max="99" value="${lv()}"> <button class="b">เลเวลปกติ</button>`;me.after(d);
+const set=v=>{gm=v;try{localStorage.maoGM=v}catch(e){}d.querySelector('output').value=lv();d.querySelector('input').value=lv();card()};d.querySelector('input').oninput=e=>set(+e.target.value);d.querySelector('button').onclick=()=>set(0)}
+$('nm').addEventListener('change',()=>{if($('nm').value.trim()==='GM4K'){try{localStorage.maoGMon='1'}catch(e){}$('nm').value='GM';panel()}});
+me.onclick=e=>{const s=e.target.dataset.s;if(s){sex=s;try{localStorage.maoSex=s}catch(x){}card()}};card();panel();
+const who=i=>{const p=P[i],t=i===ME?st:p.st;return[i===ME?lv():Math.min(99,1+Math.floor((t.bet*3+t.skip)/10)),i===ME?sex:(i%2?'f':'m')]};
 function sit(L,x){const f=x==='f',P2=(d,c,w)=>`<path d="${d}" fill="${w?'none':c}" stroke="${w?c:'none'}" stroke-width="${w||0}" stroke-linecap="round" stroke-linejoin="round"/>`,at=(n,v)=>L>=n?v:'',hc=L>=(f?20:10)?(f?'#b5562b':'#e6a817'):'#222';
 return P2('M9 34V74M9 58H32M30 58V74','#7a4a24',4)+(f&&L>=30?P2('M14 16Q16 4 28 7L22 20L23 42L12 40Z',hc):'')+P2('M19 35L18 53','' + (f?(L>=60?'#c2185b':'#f48fb1'):(L>=50?'#161616':'#e8e8e8')),13)+P2('M19 54H36V71','#2b4a7a',7)+P2('M35 73h8','#111',5)+`<circle cx="23" cy="18" r="11" fill="#f2c29b"/><circle cx="29" cy="16" r="1.6" fill="#222"/>`+P2('M33 18l3 3l-3 1','#d99a72',1.5)+P2('M27 24q3 2 6 0',f&&L>=10?'#e0002a':'#7a3b2e',f&&L>=10?2.5:1.3)+(f?P2('M12 22Q9 5 25 6Q36 7 35 15Q25 9 20 15L19 27L13 27Z',hc):P2(L>=10?'M12 18L10 6L17 10L21 2L26 9L35 6L32 13Q22 8 12 18Z':'M12 19Q10 6 24 7Q35 7 34 14Q22 9 12 19Z',hc))+P2('M20 38L28 48L40 42','#f2c29b',5)+(f?'':at(20,P2('M22 40l3 2l0 3l3 1','#1d6b5c',1.5)))+at(f?40:35,P2('M17 30q6 10 11 1','#ffd21f',2.2))+`<g fill="#fff" stroke="#c51f3a"><rect x="38" y="32" width="7" height="11" rx="1" transform="rotate(-14 41 42)"/><rect x="41" y="31" width="7" height="11" rx="1"/><rect x="44" y="32" width="7" height="11" rx="1" transform="rotate(14 47 42)"/></g>`+at(99,P2('M15 8l1-7l5 4l3-5l3 5l5-3l-1 7Z','#ffd21f'))}
-const s0=show;show=function(){s0();document.querySelectorAll('#seats .seat').forEach(d=>{const i=+d.dataset.i;if(!P[i]||P[i].open)return;const x=parseFloat(d.style.left),[L,g]=who(i),flip=x>=49;
-d.insertAdjacentHTML('beforeend',`<svg class="hero sit" viewBox="0 0 60 80" style="left:${x>51?-28:62}px"><g${flip?' transform="matrix(-1 0 0 1 60 0)"':''}>${sit(L,g)}</g></svg>`)})};
+function fig(L,x,i,view){const f=x==='f',back=view==='back',side=view==='side',shirt=['#2d3640','#8f2f45','#5f7f3a','#6a55a8','#b9c4cc','#2e6a8a','#a85f2a','#444a7a'][i%8],hair=L>=(f?20:10)?(f?'#a9552e':'#c99422'):['#1d1714','#4a2c1a'][i%2],
+P2=(d,c,w)=>`<path d="${d}" fill="${w?'none':c}" stroke="${w?c:'none'}" stroke-width="${w||0}" stroke-linecap="round" stroke-linejoin="round"/>`,E=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`,cx=side?44:40,hx=side?46:40;
+const chair=P2('M13 88V22Q40 4 67 22V88Z','#3b4049')+P2('M18 80V26Q40 12 62 26V80','#565d69',2)+E(30,36,1.5,1.5,'#222')+E(50,36,1.5,1.5,'#222')+E(40,52,1.5,1.5,'#222');
+const torso=P2(`M${cx-23} 88Q${cx-22} 48 ${cx-7} 45H${cx+7}Q${cx+22} 48 ${cx+23} 88Z`,shirt)+P2(`M${cx+6} 47Q${cx+19} 52 ${cx+21} 88H${cx+9}Z`,'#0003')+P2(`M${cx-18} 58Q${cx-25} 78 ${cx-7} 78M${cx+18} 58Q${cx+25} 78 ${cx+7} 78`,shirt,8)+E(cx-6,78,4,3.5,'#e8b48c')+E(cx+6,78,4,3.5,'#e8b48c')+P2(`M${cx} 38v9`,'#dca47c',8);
+const longHair=f&&L>=30?P2(`M${hx-13} 26Q${hx-15} 7 ${hx} 9Q${hx+15} 7 ${hx+13} 26L${hx+16} 54L${hx-16} 54Z`,hair):'';
+const head=back?E(hx,28,12,13,hair)+(f&&L<30?P2(`M${hx-12} 28v12h24V28Z`,hair):''):E(hx,28,11,13,'#e8b48c')+E(hx+(side?1:-4),28,1.5,1.5,'#231a16')+E(hx+(side?8:4),28,1.5,1.5,'#231a16')+P2(`M${hx+(side?2:-3)} 35q3 2 6 0`,f&&L>=10?'#d0102a':'#8a4a3a',f&&L>=10?2.4:1.3)+P2(`M${hx-12} ${f?38:28}Q${hx-16} 11 ${hx} 13Q${hx+14} 12 ${hx+12} 26Q${hx+3} 16 ${hx-7} 22L${hx-7} ${f?40:29}Z`,hair);
+const gold=L>=(f?40:35)&&!back?P2(`M${cx-7} 47q7 13 14 0`,'#ffd21f',2.5):'',crown=L>=99?P2(`M${hx-9} 14l1-10l5 6l3-8l3 8l5-6l1 10Z`,'#ffd21f'):'';
+return back?longHair+torso+head+crown+P2('M17 88V52Q40 44 63 52V88Z','#3b4049')+P2('M23 82V57Q40 51 57 57V82','#565d69',2):chair+longHair+torso+gold+head+crown}
+const s0=show;show=function(){s0();document.querySelectorAll('#seats .seat').forEach(d=>{const i=+d.dataset.i;if(!P[i]||P[i].open)return;const x=parseFloat(d.style.left),y=parseFloat(d.style.top),[L,g]=who(i),view=y>70?'back':x<35||x>65?'side':'front';
+d.querySelector('.av').insertAdjacentHTML('beforeend',`<svg class="fig" viewBox="0 0 80 88"><g${x>65?' transform="matrix(-1 0 0 1 80 0)"':''}>${fig(L,g,i,view)}</g></svg>`)})};
 let pick=ME;document.addEventListener('click',e=>{const d=e.target.closest('#seats .seat');if(d)pick=+d.dataset.i},true);
 new MutationObserver(()=>{const b=$('prof');if(b.hidden||!b.innerHTML||b.querySelector('.hero')||!P||!P[pick])return;const[L,g]=who(pick);b.insertAdjacentHTML('afterbegin',`<div class="show">${hero(L,g)}<p><b>${g==='f'?'สาวสก๊อย':'เด็กแว๊น'} Lv.${L}/99</b></p></div>`)}).observe($('prof'),{childList:true,subtree:true,attributes:true});
 const s1=stats;stats=function(){s1();card()};
@@ -487,4 +499,12 @@ const h=new URLSearchParams(location.hash.slice(1));
 if(h.get('access_token')&&h.get('state')===sessionStorage.dst){history.replaceState(null,'',location.pathname+location.search);fetch('https://discord.com/api/users/@me',{headers:{Authorization:'Bearer '+h.get('access_token')}}).then(r=>r.json()).then(u=>named(u.global_name||u.username))}
 })();
 </script>
+<style>
+.seat::before{display:none}#felt{background:radial-gradient(ellipse,#6f9fbd,#3f6f8c)}.seat .av{width:76px!important;height:84px!important;margin:-6px auto -8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;font-size:0!important;position:relative}
+.fig{width:76px;height:84px;display:block;filter:drop-shadow(0 5px 4px #000a)}.seat.on .fig{filter:drop-shadow(0 0 7px #7dff9d)}
+.seat{text-shadow:0 1px 3px #000,0 0 6px #000}
+#table{background:radial-gradient(ellipse at 50% 45%,#3d566b,#16222d 80%);border-radius:16px}
+#felt{border-radius:50%/40%!important;border:14px solid #242a33!important;box-shadow:inset 0 0 0 2px #aab6c2,inset 0 8px 24px #0009,0 0 0 3px #8d99a6,0 12px 0 3px #151a20,0 26px 22px 6px #000a!important}
+#felt::after{border-color:#ffffff40!important}
+</style>
 </body></html>
