@@ -161,7 +161,7 @@ show();
 timer=setTimeout(()=>{pot<=0?shuffle((i+1)%P.length,true):pass()},won&&all?3800:2600)}
 $('go').onclick=()=>{NM=['ต้น_99','Mint★','เจ๊แดง♛','x_Boss_x','ฝน☂','KOI88','ลุงหมาน','Nook~','โจ้ JR.','ป้าแมว🐱','Beam7','กอล์ฟ⛳','ZeeZaa','น้องพลอย','อาร์ม#1','เสี่ยโอ๋','Mark2547','แบงค์฿','JaJa☆','ตูน♪'].sort(()=>Math.random()-.5);off=Math.random()*4|0;if(wallet<L[$('lv').value][0]){$('net').textContent='เงินไม่พอ กดเติมเงินก่อน';return}G=false;ME=0;room=rid();seen={};waitR=askR=null;[min,cap]=L[$('lv').value];
 P=Array.from({length:+$('np').value},(_,i)=>({n:i?NM[i-1]:clean($('nm').value)||'คุณ',m:i?5000:wallet,in:0,h:[],fl:'',open:i>0&&$('wait').checked,st:{bet:0,skip:0,all:0,allwin:0,lose:0}}));
-$('lobby').hidden=true;$('game').hidden=false;round=0;$('log').textContent='';turn=0;card=null;$('bet').value=min;P.forEach((p,i)=>{if(!i)return;const k=(i+off)%4,t=30+(Math.random()**2*2500|0),v=()=>.9+Math.random()*.2,skip=Math.round(t*[.78,.42,.7,.54][k]*v()),bet=t-skip,all=Math.min(bet,Math.round(t*[.004,.05,.012,.022][k]*v()));p.st={skip,bet,all,allwin:Math.round(all*.72*v()),lose:Math.round(bet*(1-[.58,.47,.55,.49][k]*v()))};p.st.allwin=Math.min(all,p.st.allwin)});ante();deal();busy=true;show();shuffle(0)};
+$('lobby').hidden=true;$('game').hidden=false;round=0;$('log').textContent='';turn=0;card=null;$('bet').value=min;P.forEach((p,i)=>{if(!i)return;const k=(i+off)%4,t=Math.max(3,Math.round((1+98*Math.random()**4)*10/(3-2*[.78,.42,.7,.54][k]))),v=()=>.9+Math.random()*.2,skip=Math.round(t*[.78,.42,.7,.54][k]*v()),bet=t-skip,all=Math.min(bet,Math.round(t*[.004,.05,.012,.022][k]*v()));p.st={skip,bet,all,allwin:Math.round(all*.72*v()),lose:Math.round(bet*(1-[.58,.47,.55,.49][k]*v()))};p.st.allwin=Math.min(all,p.st.allwin)});ante();deal();busy=true;show();shuffle(0)};
 $('bet').oninput=bv;
 $('free').onclick=()=>{if(!busy&&trip(P[0]).length)play(pot,true)};
 $('ok').onclick=()=>{if(!busy)play(+$('bet').value)};
@@ -521,9 +521,10 @@ if(h.get('access_token')&&h.get('state')===sessionStorage.dst){history.replaceSt
 <style>#me .hero.scene,.show .hero.scene{width:100%;max-width:340px;height:auto;animation:none}</style>
 <style>.pile,.pile::before,.pile::after,.pile *,.backs i,.deck i{background:var(--back,#c51f3a)!important}.pile{box-shadow:none!important}.pile::before{content:"";position:absolute;left:-4px;top:-4px;width:100%;height:100%;border:1px solid #fff;border-radius:4px;z-index:-1}</style>
 <script>
-(()=>{const s0=show;show=function(){if(P)P.forEach((p,i)=>{if(i&&!p.cid&&!p.look)p.look={back:['b5','b6','b7'][(i+off)%3],bw:''}});s0();if(!P)return;
+(()=>{const s0=show;show=function(){if(P)P.forEach((p,i)=>{if(i&&!p.cid&&!p.look){const L=(p.st.bet*3+p.st.skip)/10,r=Math.random();p.look={back:Math.random()<(L>=70?.6:L>=30?.2:.04)?(r<.5?'b7':r<.8?'b6':'b5'):'',bw:''}}});s0();if(!P)return;
 const back=p=>{const x=p&&p.look&&SHOP.ITEMS.find(y=>y[0]===p.look.back&&y[2]==='back');return x?x[3]:'#c51f3a'};
 document.querySelectorAll('#seats .seat').forEach(d=>d.style.setProperty('--back',back(P[+d.dataset.i])));
-$('flip').style.setProperty('--back',back(P[turn]));$('big').style.setProperty('--back',back(P[starter]))}})();
+$('flip').style.setProperty('--back',back(P[turn]));$('big').style.setProperty('--back',back(P[starter]));document.body.style.setProperty('--deal',back(P[starter]))}})();
 </script>
+<style>.fly{background:var(--deal,#c51f3a)!important}</style>
 </body></html>
