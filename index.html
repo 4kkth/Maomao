@@ -527,4 +527,9 @@ document.querySelectorAll('#seats .seat').forEach(d=>d.style.setProperty('--back
 $('flip').style.setProperty('--back',back(P[turn]));$('big').style.setProperty('--back',back(P[starter]));document.body.style.setProperty('--deal',back(P[starter]))}})();
 </script>
 <style>.fly{background:var(--deal,#c51f3a)!important}</style>
+<style>.pile,.fly,.deck{filter:var(--dealf,none)!important}</style>
+<script>
+(()=>{const s0=show;show=function(){s0();const L=P&&P[starter]&&P[starter].look;document.body.style.setProperty('--dealf',L&&(L.bw||'').split(',').includes('back')?'grayscale(1)':'none')};
+const sh=shuffle;shuffle=function(who,fresh){sh(who,fresh);show()}})();
+</script>
 </body></html>
