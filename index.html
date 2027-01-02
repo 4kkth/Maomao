@@ -536,4 +536,20 @@ $('flip').style.setProperty('--back',back(P[turn]));$('big').style.setProperty('
 const sh=shuffle;shuffle=function(who,fresh){sh(who,fresh);show()}})();
 </script>
 <style>#me .hero.tier,.show .hero.tier,.hero.tier{position:static!important;width:100%!important;height:auto!important;max-width:205px;margin:0 auto;animation:none}.show .hero.tier{max-width:150px}.hero.tier img{display:block;width:100%;height:auto;border-radius:14px 14px 0 0;border:2px solid #ffd76a;box-sizing:border-box}.hero.tier b{display:block;background:#0e0a1c;color:#ffd76a;border:2px solid #ffd76a;border-top:0;border-radius:0 0 14px 14px;padding:4px;font-size:15px}</style>
+<style>.duo{display:flex;gap:10px;justify-content:center;align-items:flex-start}.face{width:112px;flex:none;text-align:center}.face .pic{width:112px;height:112px;box-sizing:border-box;border:2px solid #ffd76a;border-radius:16px;background:#5a2b1b;display:grid;place-items:center;font-size:64px;overflow:hidden}.face .pic img{width:108px!important;height:108px!important;object-fit:cover;border-radius:14px!important}.face .b{margin:6px 0;padding:6px 10px;font-size:14px}
+#me .duo .hero.tier{width:180px!important;max-width:calc(100% - 122px);margin:0}#prof .duo .hero.tier{width:150px!important;max-width:calc(100% - 122px);margin:0}</style>
+<script>
+(()=>{const mk=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e};
+function pic(){let d={};try{d=JSON.parse(localStorage.maoShop||'{}')}catch(e){}const id=d.eq&&d.eq.av,box=mk('div','pic'),it=SHOP.ITEMS.find(x=>x[0]===id);
+if(id==='ph'&&/^data:image\/jpeg/.test(d.photo)){const i=new Image();i.src=d.photo;box.append(i)}else box.textContent=it?it[3]:'😎';
+if(it&&d.own&&d.own[id]==='bw')box.style.filter='grayscale(1)';return box}
+function lobby(){const m=$('me'),h=m.querySelector('.hero.tier');if(!h)return;let f=m.querySelector('.face');
+if(!f){const duo=mk('div','duo');f=mk('div','face');h.before(duo);duo.append(f,h)}
+const b=mk('button','b');b.textContent='เปลี่ยนรูป';b.onclick=()=>$('sb').click();f.replaceChildren(pic(),b)}
+new MutationObserver(()=>{if(!$('me').querySelector('.face'))lobby()}).observe($('me'),{childList:true});
+new MutationObserver(()=>{if($('shop').hidden)lobby()}).observe($('shop'),{attributes:true});
+new MutationObserver(()=>{const show=$('prof').querySelector('.show');if(!show||show.querySelector('.duo'))return;const h=show.querySelector('.hero.tier'),head=show.nextElementSibling;if(!h||!head)return;
+const duo=mk('div','duo'),f=mk('div','face'),box=mk('div','pic');while(head.firstChild)box.append(head.firstChild);box.style.filter=head.style.filter;head.remove();f.append(box);h.before(duo);duo.append(f,h)}).observe($('prof'),{childList:true,subtree:true,attributes:true});
+lobby()})();
+</script>
 </body></html>
